@@ -213,8 +213,25 @@ class TestFundData(unittest.TestCase):
             simple_data.پیدا_کردن_گروه("Large Cap Fund"),
             "Equity - Large Cap"
         )
-        self.assertIsNone(
-            simple_data.پیدا_کردن_گروه("Large & Mid Cap Fund")
+        self.assertEqual(
+            simple_data.پیدا_کردن_گروه("Large & Mid Cap Fund"),
+            "Equity - Large & Mid Cap"
+        )
+        self.assertEqual(
+            simple_data.پیدا_کردن_گروه("Value Fund"),
+            "Equity - Value"
+        )
+        self.assertEqual(
+            simple_data.پیدا_کردن_گروه("Contra Fund"),
+            "Equity - Contra"
+        )
+        self.assertEqual(
+            simple_data.پیدا_کردن_گروه("ELSS Fund"),
+            "Equity - ELSS"
+        )
+        self.assertEqual(
+            simple_data.پیدا_کردن_گروه("Dividend Yield Fund"),
+            "Equity - Dividend Yield"
         )
         self.assertEqual(
             simple_data.پیدا_کردن_گروه("Liquid Fund"),
@@ -262,7 +279,11 @@ class TestFundData(unittest.TestCase):
             }
         ])
         selected = simple_data.انتخاب_صندوق_ها(data)
-        self.assertEqual(set(selected["scheme_code"]), {"1", "3"})
+        self.assertEqual(set(selected["scheme_code"]), {"1", "2", "3"})
+        self.assertEqual(
+            selected.set_index("scheme_code").loc["2", "fund_group"],
+            "Equity - Large & Mid Cap"
+        )
         self.assertEqual(
             selected.set_index("scheme_code").loc["3", "fund_group"],
             "Debt - Liquid"
