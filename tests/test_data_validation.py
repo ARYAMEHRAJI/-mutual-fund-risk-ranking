@@ -6,6 +6,7 @@ import pandas as pd
 from simple_validation import (
     validate_fund_metadata,
     validate_nav_data,
+    validate_nav_against_amfi,
     validate_aum_data,
     validate_snapshot_payload,
     india_today,
@@ -51,6 +52,39 @@ class TestNavValidation(unittest.TestCase):
         self.assertEqual(report["future_rows_removed"], 1)
         self.assertIn("999", report["unexpected_scheme_codes"])
         self.assertIn("202", report["stale_scheme_codes"])
+
+    def test_matches_latest_nav_with_official_amfi_file(self):
+        today = india_today()
+        source = pd.DataFrame([
+            {"scheme_code": "101", "scheme_name": "Fund A", "date": today, "nav": 100.1234},
+            {"scheme_code": "101", "scheme_name": "Fund A", "date": today - pd.Timedelta(days=1), "nav": 100.0},
+            {"scheme_code": "202", "scheme_name": "Fund B", "date": today, "nav": 50.0},
+        ])
+        official = pd.DataFrame([
+            {"scheme_code": "101", "date": today, "nav": 100.1234},
+            {"scheme_code": "202", "date": today, "nav": 51.0},
+        ])
+        result, report = validate_nav_against_amfi(
+            source, official, expected_codes=["101", "202"],
+            minimum_match_ratio=0.5
+        )
+        self.assertEqual(set(result["scheme_code"]), {"101"})
+        self.assertEqual(report["matched_funds"], 1)
+        self.assertEqual(report["mismatched_funds"], 1)
+
+    def test_stops_when_amfi_match_coverage_is_too_low(self):
+        today = india_today()
+        source = pd.DataFrame([
+            {"scheme_code": "101", "date": today, "nav": 100.0},
+        ])
+        official = pd.DataFrame([
+            {"scheme_code": "202", "date": today, "nav": 50.0},
+        ])
+        with self.assertRaises(ValueError):
+            validate_nav_against_amfi(
+                source, official, expected_codes=["101", "202"],
+                minimum_match_ratio=0.95
+            )
 
     def test_quarantines_conflicting_duplicate_nav_rows(self):
         today = india_today()
