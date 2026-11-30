@@ -141,7 +141,7 @@ def main():
     مسیر.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=مسیر.parent, delete=False) as فایل_موقت:
         json.dump(خروجی, فایل_موقت, ensure_ascii=False, indent=2, allow_nan=False)
-        فایل_موقت.write("\\n")
+        فایل_موقت.write("\n")
         مسیر_موقت = فایل_موقت.name
     os.replace(مسیر_موقت, مسیر)
     print(f"Snapshot validated and saved: {مسیر}; metrics date: {تاریخ_شاخص}; rows: {len(نتیجه)}")
