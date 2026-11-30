@@ -120,7 +120,9 @@ def محاسبه_شاخص_ها(اطلاعات_nav):
             "max_drawdown": بیشترین_افت,
             "sharpe": شارپ,
             "sortino": سورتینو,
-            "metrics_as_of": تاریخ_پایان_مشترک.strftime("%Y-%m-%d")
+            "metrics_as_of": تاریخ_پایان_مشترک.strftime("%Y-%m-%d"),
+            "nav_as_of": صندوق_کامل.iloc[-1]["date"].strftime("%Y-%m-%d"),
+            "nav_lag_days": int((تاریخ_پایان_مشترک - صندوق_کامل.iloc[-1]["date"]).days)
         })
 
     return pd.DataFrame(نتیجه)
