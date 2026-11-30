@@ -1,13 +1,10 @@
-"""Strict data-quality gates for the simplified India mutual-fund dashboard.
+"""کنترل کیفیت داده‌ها پیش از محاسبه و نمایش در داشبورد.
 
-The validator never silently repairs NAV values. Invalid rows are removed with
-counts recorded; a scheme with contradictory duplicates or suspicious jumps is
-quarantined from ranking until its source data can be verified.
+داده خراب را بی‌صدا اصلاح نمی‌کنیم؛ آن را گزارش می‌کنیم و در صورت نیاز
+طرح مربوط را تا زمان بررسی منبع از رتبه‌بندی کنار می‌گذاریم.
 """
 import math
 import re
-from datetime import datetime
-from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -18,6 +15,8 @@ MAX_SUSPICIOUS_DAILY_MOVE = 0.50
 SUPPORTED_GROUPS = {
     "Equity - Large Cap", "Equity - Mid Cap", "Equity - Small Cap",
     "Equity - Flexi Cap", "Equity - Multi Cap", "Equity - Focused",
+    "Equity - Large & Mid Cap", "Equity - Value", "Equity - Contra",
+    "Equity - ELSS", "Equity - Dividend Yield",
     "Equity - Sectoral", "Equity - Thematic",
     "Debt - Overnight", "Debt - Liquid", "Debt - Ultra Short Duration",
     "Debt - Low Duration", "Debt - Money Market", "Debt - Short Duration",

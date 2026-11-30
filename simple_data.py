@@ -17,6 +17,11 @@ import pandas as pd
     "Equity - Flexi Cap": ["flexi cap", "flexi cap fund"],
     "Equity - Multi Cap": ["multi cap", "multi cap fund"],
     "Equity - Focused": ["focused", "focused fund", "focused equity fund"],
+    "Equity - Large & Mid Cap": ["large mid cap", "large and mid cap", "large mid cap fund", "large and mid cap fund"],
+    "Equity - Value": ["value", "value fund"],
+    "Equity - Contra": ["contra", "contra fund"],
+    "Equity - ELSS": ["elss", "elss fund", "equity linked savings scheme"],
+    "Equity - Dividend Yield": ["dividend yield", "dividend yield fund"],
     "Debt - Overnight": ["overnight", "overnight fund"],
     "Debt - Liquid": ["liquid", "liquid fund"],
     "Debt - Ultra Short Duration": ["ultra short duration", "ultra short duration fund"],
@@ -137,9 +142,9 @@ def دریافت_دارایی_تحت_مدیریت(کد_صندوق_ها):
         str(کد).strip().removesuffix(".0") for کد in کد_صندوق_ها
     ]
     ستون_های_خروجی = ["scheme_code", "aum_cr", "aum_as_of"] + ستون_های_شاخص_مرجع
-    خروجی = جزئیات[جزئیات["scheme_code"].isin(کدها)][
-        ستون_های_خروجی
-    ].drop_duplicates("scheme_code")
+    # ردیف‌های تکراری را اینجا حذف نمی‌کنیم؛ لایه اعتبارسنجی باید
+    # مقادیر متناقض را شناسایی کند، نه اینکه یکی را تصادفی انتخاب کند.
+    خروجی = جزئیات[جزئیات["scheme_code"].isin(کدها)][ستون_های_خروجی]
 
     return خروجی.reset_index(drop=True)
 
@@ -252,8 +257,7 @@ def دریافت_nav(کد_صندوق_ها):
     if جدول.empty:
         raise ValueError("برای صندوق‌های انتخاب‌شده اطلاعات NAV دریافت نشد.")
 
+    # تاریخ و NAV نامعتبر را نگه می‌داریم تا گزارش کنترل کیفیت آن‌ها را بشمارد.
     جدول["date"] = pd.to_datetime(جدول["date"], errors="coerce")
     جدول["nav"] = pd.to_numeric(جدول["nav"], errors="coerce")
-    جدول = جدول.dropna(subset=["date", "nav"])
-    جدول = جدول[جدول["nav"] > 0]
     return جدول.sort_values(["scheme_code", "date"]).reset_index(drop=True)

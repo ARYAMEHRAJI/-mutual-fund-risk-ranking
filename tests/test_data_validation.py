@@ -82,6 +82,17 @@ class TestNavValidation(unittest.TestCase):
 
 
 class TestAumValidation(unittest.TestCase):
+    def test_quarantines_conflicting_aum_for_same_date(self):
+        today = india_today()
+        data = pd.DataFrame([
+            {"scheme_code": "101", "aum_cr": 125.0, "aum_as_of": today - pd.Timedelta(days=1)},
+            {"scheme_code": "101", "aum_cr": 140.0, "aum_as_of": today - pd.Timedelta(days=1)},
+            {"scheme_code": "202", "aum_cr": 80.0, "aum_as_of": today - pd.Timedelta(days=1)},
+        ])
+        result, report = validate_aum_data(data)
+        self.assertEqual(set(result["scheme_code"]), {"202"})
+        self.assertEqual(report["conflicting_aum_funds"], ["101"])
+
     def test_keeps_only_fresh_positive_finite_aum(self):
         today = india_today()
         data = pd.DataFrame([
