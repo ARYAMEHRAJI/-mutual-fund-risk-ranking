@@ -6,6 +6,7 @@ import pandas as pd
 from simple_validation import (
     validate_fund_metadata,
     validate_nav_data,
+    validate_aum_data,
     validate_snapshot_payload,
     india_today,
 )
@@ -78,6 +79,20 @@ class TestNavValidation(unittest.TestCase):
         self.assertEqual(set(result["scheme_code"]), {"202"})
         self.assertEqual(report["suspicious_jump_scheme_codes"], ["101"])
 
+
+
+class TestAumValidation(unittest.TestCase):
+    def test_keeps_only_fresh_positive_finite_aum(self):
+        today = india_today()
+        data = pd.DataFrame([
+            {"scheme_code": "101", "aum_cr": 125.0, "aum_as_of": today - pd.Timedelta(days=1)},
+            {"scheme_code": "202", "aum_cr": -5.0, "aum_as_of": today - pd.Timedelta(days=1)},
+            {"scheme_code": "303", "aum_cr": 80.0, "aum_as_of": today - pd.Timedelta(days=20)},
+        ])
+        result, report = validate_aum_data(data, expected_codes=["101", "202", "303"])
+        self.assertEqual(set(result["scheme_code"]), {"101"})
+        self.assertEqual(report["valid_aum_funds"], 1)
+        self.assertIn("303", report["stale_aum_funds"])
 
 class TestSnapshotValidation(unittest.TestCase):
     def make_snapshot(self):
