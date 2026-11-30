@@ -182,6 +182,20 @@ def validate_nav_against_amfi(nav, amfi_nav, expected_codes=None,
     }
 
     if نسبت_تطبیق < minimum_match_ratio:
+        # گزارش را پیش از توقف چاپ می‌کنیم تا علت مغایرت‌ها در لاگ GitHub Actions بماند.
+        شمارش_علت = (
+            pd.Series([ردیف["reason"] for ردیف in اختلاف_ها])
+            .value_counts()
+            .to_dict()
+        )
+        print("گزارش تفصیلی تطبیق NAV با AMFI:")
+        print("تعداد مورد انتظار:", len(expected))
+        print("تطبیق موفق:", len(تطبیق_شده))
+        print("تعداد مغایرت:", len(اختلاف_ها))
+        print("دسته‌بندی علت‌ها:", شمارش_علت)
+        print("نمونه مغایرت‌ها (حداکثر ۳۰ مورد):")
+        for ردیف in اختلاف_ها[:30]:
+            print(ردیف)
         raise ValueError(
             "تطبیق NAV با AMFI فقط "
             + str(round(نسبت_تطبیق * 100, 1))
