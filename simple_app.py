@@ -10,6 +10,7 @@ from simple_data import دریافت_صندوق_ها, انتخاب_صندوق_ه
 from simple_metrics import محاسبه_شاخص_ها, دریافت_آلفا_بتا_از_سرویس
 from simple_ranking import رتبه_بندی, انتخاب_صندوق_های_متنوع, محاسبه_وزن_سبد
 from simple_database import ذخیره_نتایج, آمار_پایگاه_داده
+from simple_validation import validate_fund_metadata, validate_nav_data, validate_aum_data, validate_snapshot_payload
 
 
 st.set_page_config(
@@ -241,7 +242,9 @@ if صفحه_فعال == "مقایسه صندوق‌ها":
         st.stop()
 
     try:
-        تصویر_مقایسه = json.loads(مسیر_داده_مقایسه.read_text(encoding="utf-8"))
+        تصویر_مقایسه = validate_snapshot_payload(
+            json.loads(مسیر_داده_مقایسه.read_text(encoding="utf-8"))
+        )
         همه_صندوق_های_مقایسه = pd.DataFrame(تصویر_مقایسه.get("results", []))
     except Exception as خطای_خواندن:
         st.error("خواندن اطلاعات صندوق‌ها با مشکل روبه‌رو شد: " + str(خطای_خواندن))
@@ -687,7 +690,9 @@ if st.session_state.get("شروع_تحلیل", False):
                 from pathlib import Path
                 فایل_تصویر = Path(مسیر_تصویر_روزانه)
                 if فایل_تصویر.exists():
-                    تصویر = json.loads(فایل_تصویر.read_text(encoding="utf-8"))
+                    تصویر = validate_snapshot_payload(
+                        json.loads(فایل_تصویر.read_text(encoding="utf-8"))
+                    )
                     نتیجه_کامل = pd.DataFrame(تصویر["results"])
                     if نتیجه_کامل.empty:
                         raise RuntimeError("فایل آخرین به‌روزرسانی خالی است.")
@@ -731,6 +736,8 @@ if st.session_state.get("شروع_تحلیل", False):
                     except Exception as خطای_پایگاه:
                         st.session_state["خطای_پایگاه"] = str(خطای_پایگاه)
                     st.session_state["آخرین_به_روزرسانی"] = تصویر.get("updated_at_utc", "نامشخص")
+                    st.session_state["گزارش_کیفیت_NAV"] = تصویر.get("nav_quality", {})
+                    st.session_state["گزارش_کیفیت_AUM"] = تصویر.get("aum_quality", {})
                     st.session_state["نتیجه_صندوق"] = نتیجه
                     st.session_state["خطاهای_آلفا_بتا"] = خطاهای_آلفا_بتا
                     st.session_state["منابع_شاخص"] = منابع_شاخص
@@ -749,8 +756,10 @@ if st.session_state.get("شروع_تحلیل", False):
                 else:
                     st.info("هنوز نسخه روزانه‌ای از داده‌ها ساخته نشده است؛ تحلیل مستقیم از منابع داده انجام می‌شود.")
                     st.session_state["آخرین_به_روزرسانی"] = "تحلیل مستقیم"
+                    st.session_state["گزارش_کیفیت_NAV"] = گزارش_کیفیت_NAV
+                    st.session_state["گزارش_کیفیت_AUM"] = گزارش_کیفیت_AUM
                     with st.spinner("در حال دریافت داده‌ها و تحلیل صندوق‌ها..."):
-                        همه_صندوق_ها = دریافت_فهرست_ذخیره_شده()
+                        همه_صندوق_ها = validate_fund_metadata(دریافت_فهرست_ذخیره_شده())
                         # صندوق‌های سهامی و درآمد ثابت با دسته‌بندی دقیق جدا می‌شوند.
                         صندوق_های_واجد_شرایط = انتخاب_صندوق_ها(همه_صندوق_ها)
                         صندوق_های_انتخابی = صندوق_های_واجد_شرایط.copy()
@@ -767,6 +776,10 @@ if st.session_state.get("شروع_تحلیل", False):
         
                         nav = دریافت_nav_ذخیره_شده(
                             tuple(صندوق_های_انتخابی["scheme_code"].astype(str))
+                        )
+                        nav, گزارش_کیفیت_NAV = validate_nav_data(
+                            nav,
+                            expected_codes=صندوق_های_انتخابی["scheme_code"].astype(str).tolist(),
                         )
                         تعداد_دارای_nav = int(nav["scheme_code"].nunique())
                         شاخص_ها = محاسبه_شاخص_ها(nav)
@@ -801,9 +814,14 @@ if st.session_state.get("شروع_تحلیل", False):
                             جدول_دارایی = دریافت_دارایی_تحت_مدیریت(
                                 صندوق_های_انتخابی["scheme_code"].astype(str).tolist()
                             )
+                            جدول_دارایی, گزارش_کیفیت_AUM = validate_aum_data(
+                                جدول_دارایی,
+                                expected_codes=صندوق_های_انتخابی["scheme_code"].astype(str).tolist(),
+                            )
                         except Exception as خطای_دارایی:
                             st.warning("اطلاعات دارایی تحت مدیریت موقتاً دریافت نشد: " + str(خطای_دارایی))
                             جدول_دارایی = pd.DataFrame(columns=["scheme_code", "aum_cr", "aum_as_of"])
+                            گزارش_کیفیت_AUM = {"valid_aum_funds": 0, "error": str(خطای_دارایی)}
                         شاخص_ها = شاخص_ها.merge(جدول_دارایی, on="scheme_code", how="left")
 
                         تعداد_تحلیل_شده = int(شاخص_ها["scheme_code"].nunique())
@@ -923,6 +941,14 @@ if st.session_state.get("نمایش_نتیجه", False):
     آمار_۹.metric("واجد شرایط ولی تحلیل‌نشده", st.session_state.get("تعداد_تحلیل_نشده", "—"))
     st.caption("شناسایی ETF بر اساس نام رسمی طرح AMFI انجام می‌شود؛ صندوق‌های ETF Fund of Fund خودشان ETF نیستند. صندوق غیر ETF همچنان قابل خرید و ابطال از مسیر صندوق یا پلتفرم سرمایه‌گذاری است، اما ETF محسوب نمی‌شود و مانند سهم در بورس معامله نمی‌شود.")
     st.caption("آخرین به‌روزرسانی خودکار داده‌ها: " + str(st.session_state.get("آخرین_به_روزرسانی", "در دسترس نیست")))
+    with st.expander("گزارش کنترل کیفیت داده‌ها"):
+        گزارش_NAV = st.session_state.get("گزارش_کیفیت_NAV", {})
+        گزارش_AUM = st.session_state.get("گزارش_کیفیت_AUM", {})
+        st.write("تعداد ردیف‌های معتبر NAV:", گزارش_NAV.get("valid_rows", "—"))
+        st.write("ردیف‌های نامعتبر یا آینده حذف‌شده:", int(گزارش_NAV.get("invalid_rows_removed", 0)) + int(گزارش_NAV.get("future_rows_removed", 0)))
+        st.write("صندوق‌های دارای جهش مشکوک و کنارگذاشته‌شده:", len(گزارش_NAV.get("suspicious_jump_scheme_codes", [])))
+        st.write("صندوق‌های دارای NAV قدیمی و کنارگذاشته‌شده:", len(گزارش_NAV.get("stale_scheme_codes", [])))
+        st.write("صندوق‌های دارای AUM معتبر:", گزارش_AUM.get("valid_aum_funds", "—"))
     تاریخ_گزارش_AUM = (
         نتیجه["aum_as_of"].dropna().max()
         if "aum_as_of" in نتیجه.columns and not نتیجه["aum_as_of"].dropna().empty
