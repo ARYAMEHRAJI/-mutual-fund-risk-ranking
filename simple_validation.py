@@ -78,12 +78,10 @@ def validate_fund_metadata(metadata):
         # Identical duplicate records are harmless; retain one deterministic row.
         data = data.drop_duplicates("scheme_code", keep="last")
 
+    # تاریخ نامعتبر یا شروع در آینده نباید باعث حذف کل فهرست شود؛ چنین طرحی
+    # در فیلتر واجدشرایط‌بودن کنار گذاشته می‌شود و هرگز وارد رتبه‌بندی نخواهد شد.
     data["first_date"] = pd.to_datetime(data["first_date"], errors="coerce")
-    if data["first_date"].isna().any():
-        raise ValueError("تاریخ شروع فعالیت بعضی طرح‌ها قابل تشخیص نیست.")
-    future_start = data["first_date"] > india_today()
-    if future_start.any():
-        raise ValueError("تاریخ شروع بعضی طرح‌ها در آینده ثبت شده است.")
+    data.loc[data["first_date"] > india_today(), "first_date"] = pd.NaT
     return data.reset_index(drop=True)
 
 
@@ -183,6 +181,59 @@ def validate_nav_data(nav, expected_codes=None, as_of_date=None,
         "valid_funds": int(data["scheme_code"].nunique()),
         "latest_nav_date": data["date"].max().strftime("%Y-%m-%d"),
         "checked_at_india": today.strftime("%Y-%m-%d"),
+    }
+    return data.reset_index(drop=True), report
+
+
+
+def validate_aum_data(aum, expected_codes=None, as_of_date=None,
+                      max_staleness_days=MAX_NAV_STALENESS_DAYS):
+    """Keep only positive, finite, fresh AUM observations with unambiguous IDs."""
+    if not isinstance(aum, pd.DataFrame) or aum.empty:
+        return pd.DataFrame(columns=["scheme_code", "aum_cr", "aum_as_of"]), {
+            "valid_aum_funds": 0, "invalid_aum_rows": 0, "stale_aum_funds": [],
+        }
+    required = {"scheme_code", "aum_cr", "aum_as_of"}
+    missing = required.difference(aum.columns)
+    if missing:
+        raise ValueError("ستون‌های ضروری AUM ناقص است: " + ", ".join(sorted(missing)))
+    data = aum.copy()
+    data["scheme_code"] = data["scheme_code"].map(normalize_scheme_code)
+    data["aum_cr"] = pd.to_numeric(data["aum_cr"], errors="coerce")
+    data["aum_as_of"] = pd.to_datetime(data["aum_as_of"], errors="coerce")
+    invalid = (
+        data["scheme_code"].isna() | data["aum_cr"].isna()
+        | ~np.isfinite(data["aum_cr"].fillna(0))
+        | (data["aum_cr"] <= 0) | data["aum_as_of"].isna()
+    )
+    invalid_count = int(invalid.sum())
+    data = data.loc[~invalid].copy()
+    if expected_codes is not None:
+        expected = {normalize_scheme_code(x) for x in expected_codes}
+        expected.discard(None)
+        data = data[data["scheme_code"].isin(expected)].copy()
+    today = pd.Timestamp(as_of_date) if as_of_date is not None else india_today()
+    if today.tzinfo is not None:
+        today = today.tz_localize(None)
+    today = today.normalize()
+    data = data[data["aum_as_of"].dt.normalize() <= today].copy()
+    stale_codes = set()
+    for code, group in data.groupby("scheme_code"):
+        if group["aum_as_of"].max().normalize() < today - pd.Timedelta(days=max_staleness_days):
+            stale_codes.add(str(code))
+    data = data[~data["scheme_code"].isin(stale_codes)].copy()
+    conflicts = data.groupby("scheme_code")["aum_cr"].nunique()
+    conflict_codes = set(conflicts[conflicts > 1].index.astype(str))
+    if conflict_codes:
+        data = data[~data["scheme_code"].isin(conflict_codes)].copy()
+    data = data.sort_values("aum_as_of").drop_duplicates("scheme_code", keep="last")
+    data["aum_as_of"] = data["aum_as_of"].dt.strftime("%Y-%m-%d")
+    report = {
+        "valid_aum_funds": int(data["scheme_code"].nunique()),
+        "invalid_aum_rows": invalid_count,
+        "stale_aum_funds": sorted(stale_codes),
+        "conflicting_aum_funds": sorted(conflict_codes),
+        "aum_as_of": data["aum_as_of"].max() if not data.empty else None,
     }
     return data.reset_index(drop=True), report
 
