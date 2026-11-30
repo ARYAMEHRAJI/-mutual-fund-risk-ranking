@@ -9,7 +9,7 @@ import pandas as pd
 
 from simple_data import دریافت_صندوق_ها, انتخاب_صندوق_ها, دریافت_nav
 from simple_validation import validate_fund_metadata
-from simple_ranking import رتبه_بندی
+from simple_ranking import رتبه_بندی, انتخاب_صندوق_های_متنوع, محاسبه_وزن_سبد
 
 
 HORIZONS = {1: "forward_1m", 3: "forward_3m", 6: "forward_6m", 12: "forward_12m"}
@@ -261,6 +261,195 @@ def evaluate_rankings(all_rows):
 
     return pd.DataFrame(summary), detail
 
+
+def محاسبه_عملکرد_سبد(تاریخچه_ها, صندوق_ها, تاریخ_رتبه_بندی, افق_ماه,
+                     حداقل_روز_مشترک=10, حداکثر_فاصله=7):
+    """بازدهی و ریسک سبد را از NAVهای مشترک و فقط در دوره آینده حساب می‌کند."""
+    if صندوق_ها.empty or "portfolio_weight" not in صندوق_ها.columns:
+        return None
+
+    تاریخ_رتبه_بندی = pd.Timestamp(تاریخ_رتبه_بندی)
+    تاریخ_پایان = تاریخ_رتبه_بندی + pd.DateOffset(months=افق_ماه)
+    وزن_ها = pd.to_numeric(صندوق_ها["portfolio_weight"], errors="coerce").fillna(0)
+    مجموع_وزن = وزن_ها.sum()
+
+    if مجموع_وزن <= 0 or (وزن_ها < 0).any():
+        return None
+
+    مسیر_سبد = None
+
+    for شماره, ردیف in صندوق_ها.reset_index(drop=True).iterrows():
+        کد = str(ردیف["scheme_code"])
+        if کد not in تاریخچه_ها:
+            return None
+
+        تاریخچه = تاریخچه_ها[کد].sort_values("date").reset_index(drop=True)
+        تاریخ_ها = تاریخچه["date"].to_numpy(dtype="datetime64[ns]")
+        nav_ها = pd.to_numeric(تاریخچه["nav"], errors="coerce").to_numpy(dtype=float)
+
+        شروع = index_before(تاریخ_ها, تاریخ_رتبه_بندی)
+        پایان = index_before(تاریخ_ها, تاریخ_پایان)
+        if شروع < 0 or پایان <= شروع:
+            return None
+
+        فاصله_شروع = (تاریخ_رتبه_بندی - pd.Timestamp(تاریخ_ها[شروع])).days
+        فاصله_پایان = (تاریخ_پایان - pd.Timestamp(تاریخ_ها[پایان])).days
+        if فاصله_شروع > حداکثر_فاصله or فاصله_پایان > حداکثر_فاصله:
+            return None
+
+        nav_دوره = nav_ها[شروع:پایان + 1]
+        تاریخ_دوره = تاریخ_ها[شروع:پایان + 1]
+        if len(nav_دوره) < 2 or np.any(~np.isfinite(nav_دوره)) or np.any(nav_دوره <= 0):
+            return None
+        if len(np.unique(تاریخ_دوره)) != len(تاریخ_دوره):
+            return None
+
+        تغییرات = nav_دوره[1:] / nav_دوره[:-1] - 1
+        if np.any(np.abs(تغییرات) > 0.50):
+            return None
+
+        مسیر_صندوق = pd.DataFrame({
+            "date": pd.to_datetime(تاریخ_دوره),
+            f"صندوق_{شماره}": nav_دوره / nav_دوره[0],
+        })
+        مسیر_صندوق = مسیر_صندوق[مسیر_صندوق["date"] > تاریخ_رتبه_بندی]
+
+        # نقطه شروع همه صندوق‌ها را در تاریخ تصمیم برابر ۱۰۰ قرار می‌دهیم.
+        نقطه_شروع = pd.DataFrame({
+            "date": [تاریخ_رتبه_بندی],
+            f"صندوق_{شماره}": [1.0],
+        })
+        مسیر_صندوق = pd.concat([نقطه_شروع, مسیر_صندوق], ignore_index=True)
+
+        if مسیر_سبد is None:
+            مسیر_سبد = مسیر_صندوق
+        else:
+            مسیر_سبد = مسیر_سبد.merge(مسیر_صندوق, on="date", how="inner")
+
+    if مسیر_سبد is None or len(مسیر_سبد) - 1 < حداقل_روز_مشترک:
+        return None
+
+    if (تاریخ_پایان - مسیر_سبد["date"].max()).days > حداکثر_فاصله:
+        return None
+
+    ارزش_سبد = pd.Series(0.0, index=مسیر_سبد.index)
+    for شماره, وزن in enumerate(وزن_ها):
+        ارزش_سبد += مسیر_سبد[f"صندوق_{شماره}"] * float(وزن) / مجموع_وزن
+
+    بازدهی_روزانه = ارزش_سبد.pct_change().dropna()
+    if بازدهی_روزانه.empty or np.any(~np.isfinite(بازدهی_روزانه)):
+        return None
+
+    افت_سبد = ارزش_سبد / ارزش_سبد.cummax() - 1
+    return {
+        "portfolio_return": float(ارزش_سبد.iloc[-1] - 1),
+        "portfolio_volatility": float(np.std(بازدهی_روزانه, ddof=1) * np.sqrt(252)),
+        "portfolio_max_drawdown": float(افت_سبد.min()),
+        "common_days": int(len(بازدهی_روزانه)),
+    }
+
+
+def ساخت_نتایج_سبد(رتبه_ها, تاریخچه_ها, تاریخ_رتبه_بندی):
+    """سبد پنج‌صندوقی هر پروفایل را با دو روش ساده مقایسه می‌کند."""
+    نتیجه = []
+    پروفایل_ها = {
+        "Conservative": "Conservative_score",
+        "Moderate": "Moderate_score",
+        "Growth": "Growth_score",
+        "Aggressive": "Aggressive_score",
+    }
+
+    for پروفایل, ستون_امتیاز in پروفایل_ها.items():
+        منتخب = انتخاب_صندوق_های_متنوع(
+            رتبه_ها, ستون_امتیاز, تعداد=5, پروفایل=پروفایل
+        )
+        اگر_منتخب_کافی = len(منتخب) == 5
+
+        اگر_بازدهی_کافی = انتخاب_صندوق_های_متنوع(
+            رتبه_ها, "return_1y", تعداد=5, پروفایل=پروفایل
+        )
+
+        روش_ها = []
+        if اگر_منتخب_کافی:
+            سبد_وزنی = محاسبه_وزن_سبد(منتخب, پروفایل)
+            سبد_مساوی = منتخب.copy()
+            سبد_مساوی["portfolio_weight"] = 100 / len(سبد_مساوی)
+            روش_ها.extend([
+                ("مدل با وزن پیشنهادی", سبد_وزنی),
+                ("مدل با وزن مساوی", سبد_مساوی),
+            ])
+
+        if len(اگر_بازدهی_کافی) == 5:
+            سبد_بازدهی = اگر_بازدهی_کافی.copy()
+            سبد_بازدهی["portfolio_weight"] = 100 / len(سبد_بازدهی)
+            روش_ها.append(("پنج صندوق برتر بازدهی یک‌ساله", سبد_بازدهی))
+
+        for نام_روش, سبد in روش_ها:
+            کدها = سبد["scheme_code"].astype(str).tolist()
+            وزن_ها = pd.to_numeric(سبد["portfolio_weight"], errors="coerce").fillna(0)
+
+            for افق in HORIZONS:
+                عملکرد = محاسبه_عملکرد_سبد(
+                    تاریخچه_ها, سبد, تاریخ_رتبه_بندی, افق
+                )
+                if عملکرد is None:
+                    continue
+
+                نتیجه.append({
+                    "as_of": pd.Timestamp(تاریخ_رتبه_بندی).strftime("%Y-%m-%d"),
+                    "profile": پروفایل,
+                    "strategy": نام_روش,
+                    "horizon_months": افق,
+                    "selected_funds": len(سبد),
+                    "scheme_codes": ",".join(کدها),
+                    "weights": ",".join(f"{float(وزن):.1f}" for وزن in وزن_ها),
+                    **عملکرد,
+                })
+
+    return نتیجه
+
+
+def خلاصه_نتایج_سبد(جزئیات):
+    """خلاصه عملکرد سبدها و مقایسه آن‌ها با روش بازدهی یک‌ساله."""
+    if جزئیات.empty:
+        return pd.DataFrame()
+
+    مبنا = جزئیات[
+        جزئیات["strategy"] == "پنج صندوق برتر بازدهی یک‌ساله"
+    ][["profile", "as_of", "horizon_months", "portfolio_return"]].rename(
+        columns={"portfolio_return": "benchmark_return"}
+    )
+
+    داده = جزئیات.merge(
+        مبنا, on=["profile", "as_of", "horizon_months"], how="left"
+    )
+    داده["beats_momentum"] = (
+        داده["portfolio_return"] > داده["benchmark_return"]
+    )
+
+    خلاصه = []
+    for (پروفایل, روش, افق), گروه in داده.groupby(
+        ["profile", "strategy", "horizon_months"]
+    ):
+        خلاصه.append({
+            "profile": پروفایل,
+            "strategy": روش,
+            "horizon_months": int(افق),
+            "valid_months": int(len(گروه)),
+            "average_return": float(گروه["portfolio_return"].mean()),
+            "median_return": float(گروه["portfolio_return"].median()),
+            "average_volatility": float(گروه["portfolio_volatility"].mean()),
+            "average_max_drawdown": float(گروه["portfolio_max_drawdown"].mean()),
+            "positive_month_rate": float((گروه["portfolio_return"] > 0).mean()),
+            "beats_1y_momentum_rate": (
+                float(گروه["beats_momentum"].dropna().mean())
+                if گروه["beats_momentum"].notna().any() else None
+            ),
+            "average_common_days": float(گروه["common_days"].mean()),
+        })
+
+    return pd.DataFrame(خلاصه)
+
 def json_safe(value):
     if isinstance(value, dict):
         return {str(key): json_safe(item) for key, item in value.items()}
@@ -324,6 +513,7 @@ def main():
     print("تعداد تاریخ‌های ماهانه:", len(rebalance_dates))
 
     all_rows = []
+    portfolio_rows = []
     skipped_dates = 0
 
     for number, as_of in enumerate(rebalance_dates, start=1):
@@ -344,6 +534,10 @@ def main():
         if ranked.empty:
             skipped_dates += 1
             continue
+
+        portfolio_rows.extend(
+            ساخت_نتایج_سبد(ranked, histories, as_of)
+        )
 
         for horizon, column in HORIZONS.items():
             outcomes = [
@@ -378,6 +572,9 @@ def main():
     observations = pd.concat(all_rows, ignore_index=True)
     summary, detail = evaluate_rankings(observations)
 
+    portfolio_detail = pd.DataFrame(portfolio_rows)
+    portfolio_summary = خلاصه_نتایج_سبد(portfolio_detail)
+
     report = {
         "created_at_utc": pd.Timestamp.now(tz="UTC").isoformat(),
         "data_latest_nav_date": latest_nav_date.strftime("%Y-%m-%d"),
@@ -400,9 +597,13 @@ def main():
             "Results are NAV-based and do not include ETF market-price premiums/discounts, transaction costs, taxes, or investor cash flows.",
             "The test is observational and does not prove that the questionnaire or score causes better investment outcomes.",
             "Forward periods with stale NAV or a daily NAV jump above 50% are excluded from outcome evaluation.",
-            "Forward realized volatility and maximum drawdown are evaluated separately from forward return; lower volatility and less-negative drawdown indicate lower realized risk."
+            "Forward realized volatility and maximum drawdown are evaluated separately from forward return; lower volatility and less-negative drawdown indicate lower realized risk.",
+            "Portfolio results require common NAV dates for all five selected funds; periods without enough common observations are excluded.",
+            "Portfolio weights are set at the rebalance date and held fixed; asset weights naturally drift as NAVs change. The simulation does not include fees, taxes, or cash flows."
         ],
         "summary": summary.to_dict(orient="records"),
+        "portfolio_summary": portfolio_summary.to_dict(orient="records"),
+        "portfolio_method": "Five-fund buy-and-hold portfolios with the suggested initial weights, compared with equal weights for the same selected funds and an equal-weight top-five one-year-return baseline. Portfolio risk is calculated from common NAV dates.",
     }
 
     output = Path("reports")
@@ -412,6 +613,7 @@ def main():
         encoding="utf-8",
     )
     detail.to_csv(output / "backtest_group_detail.csv", index=False)
+    portfolio_detail.to_csv(output / "backtest_portfolio_detail.csv", index=False)
 
     print("\nخلاصه نتایج بازآزمایی:")
     print(summary.to_string(index=False, formatters={

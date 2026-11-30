@@ -46,4 +46,5 @@ jobs:
           path: |
             reports/backtest_summary.json
             reports/backtest_group_detail.csv
+            reports/backtest_portfolio_detail.csv
           retention-days: 30

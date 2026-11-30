@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from backtest_validation import forward_return, metrics_at_date
+from backtest_validation import forward_return, metrics_at_date, محاسبه_عملکرد_سبد
 
 
 class BacktestValidationTests(unittest.TestCase):
@@ -54,6 +54,63 @@ class BacktestValidationTests(unittest.TestCase):
         self.assertEqual(first["return_1y"], second["return_1y"])
         self.assertEqual(first["return_3y"], second["return_3y"])
         self.assertEqual(first["volatility"], second["volatility"])
+
+
+    def test_portfolio_return_uses_common_nav_dates_and_ignores_future_after_horizon(self):
+        dates = pd.to_datetime([
+            "2024-01-31", "2024-02-29", "2024-03-31", "2024-04-30"
+        ])
+        histories = {
+            "A": pd.DataFrame({
+                "scheme_code": "A", "date": dates,
+                "nav": [100.0, 110.0, 120.0, 5000.0],
+            }),
+            "B": pd.DataFrame({
+                "scheme_code": "B", "date": dates,
+                "nav": [100.0, 90.0, 100.0, 5000.0],
+            }),
+        }
+        portfolio = pd.DataFrame({
+            "scheme_code": ["A", "B"],
+            "portfolio_weight": [50.0, 50.0],
+        })
+
+        result = محاسبه_عملکرد_سبد(
+            histories, portfolio, pd.Timestamp("2024-01-31"), 2,
+            حداقل_روز_مشترک=2,
+        )
+
+        self.assertIsNotNone(result)
+        self.assertAlmostEqual(result["portfolio_return"], 0.10, places=10)
+        self.assertAlmostEqual(result["portfolio_max_drawdown"], 0.0, places=10)
+        self.assertEqual(result["common_days"], 2)
+
+    def test_portfolio_rejects_suspicious_future_nav_jump(self):
+        dates = pd.to_datetime([
+            "2024-01-31", "2024-02-29", "2024-03-31"
+        ])
+        histories = {
+            "A": pd.DataFrame({
+                "scheme_code": "A", "date": dates,
+                "nav": [100.0, 110.0, 120.0],
+            }),
+            "B": pd.DataFrame({
+                "scheme_code": "B", "date": dates,
+                "nav": [100.0, 180.0, 181.0],
+            }),
+        }
+        portfolio = pd.DataFrame({
+            "scheme_code": ["A", "B"],
+            "portfolio_weight": [50.0, 50.0],
+        })
+
+        result = محاسبه_عملکرد_سبد(
+            histories, portfolio, pd.Timestamp("2024-01-31"), 2,
+            حداقل_روز_مشترک=2,
+        )
+
+        self.assertIsNone(result)
+
 
 
 if __name__ == "__main__":
