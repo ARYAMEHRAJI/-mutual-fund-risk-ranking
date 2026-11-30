@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from simple_data import دریافت_صندوق_ها, انتخاب_صندوق_ها, دریافت_nav, دریافت_nav_رسمی_amfi, دریافت_دارایی_تحت_مدیریت
+from simple_data import دریافت_صندوق_ها, انتخاب_صندوق_ها, دریافت_nav, دریافت_دارایی_تحت_مدیریت
 from simple_metrics import محاسبه_شاخص_ها, دریافت_آلفا_بتا_از_سرویس
 from simple_ranking import رتبه_بندی, انتخاب_صندوق_های_متنوع
-from simple_validation import validate_fund_metadata, validate_nav_data, validate_nav_against_amfi, validate_aum_data, validate_snapshot_payload
+from simple_validation import validate_fund_metadata, validate_nav_data, validate_aum_data, validate_snapshot_payload
 
 
 def main():
@@ -23,15 +23,10 @@ def main():
     print(f"دریافت NAV برای {len(واجد_شرایط)} صندوق...")
     کدهای_واجد_شرایط = واجد_شرایط["scheme_code"].astype(str).tolist()
     nav = دریافت_nav(کدهای_واجد_شرایط)
-    nav_رسمی = دریافت_nav_رسمی_amfi(کدهای_واجد_شرایط)
-    nav, گزارش_تطبیق_AMFI = validate_nav_against_amfi(
-        nav, nav_رسمی, expected_codes=کدهای_واجد_شرایط
-    )
     nav, گزارش_کیفیت_NAV = validate_nav_data(
         nav,
         expected_codes=کدهای_واجد_شرایط,
     )
-    گزارش_کیفیت_NAV["amfi_crosscheck"] = گزارش_تطبیق_AMFI
     print("گزارش کنترل کیفیت NAV:", json.dumps(گزارش_کیفیت_NAV, ensure_ascii=False))
     شاخص_ها = محاسبه_شاخص_ها(nav)
     if شاخص_ها.empty:
