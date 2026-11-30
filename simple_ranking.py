@@ -388,6 +388,7 @@ def انتخاب_صندوق_های_متنوع(
                 break
             if str(ردیف.get("scheme_code", "")) in انتخاب_شده:
                 continue
-            افزودن(ردیف, False, False, False)
+            # حتی در آخرین مرحله نیز سقف دو صندوق از یک گروه حفظ می‌شود.
+            افزودن(ردیف, False, True, False)
 
     return pd.DataFrame(انتخاب).reset_index(drop=True)
