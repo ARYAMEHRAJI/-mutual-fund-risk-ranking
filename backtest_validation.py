@@ -174,7 +174,9 @@ def evaluate_rankings(all_rows):
                 sample = sample.sort_values(score_column, ascending=False)
                 top = sample.head(count)
                 bottom = sample.tail(count)
-                correlation = sample[score_column].corr(sample[return_column], method="spearman")
+                رتبه_امتیاز = sample[score_column].rank(method="average")
+                رتبه_بازده = sample[return_column].rank(method="average")
+                correlation = رتبه_امتیاز.corr(رتبه_بازده, method="pearson")
                 top_mean = float(top[return_column].mean())
                 bottom_mean = float(bottom[return_column].mean())
 
