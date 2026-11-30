@@ -1,6 +1,6 @@
 {
-  "updated_at_utc": "2026-11-30T16:28:26.051060+00:00",
-  "updated_at_india": "2026-11-30T21:58:26.051044+05:30",
+  "updated_at_utc": "2026-11-30T16:36:06.949158+00:00",
+  "updated_at_india": "2026-11-30T22:06:06.949144+05:30",
   "metrics_as_of": "2026-11-29",
   "source_funds": 38562,
   "eligible_funds": 1020,
@@ -512,12 +512,132 @@
   "funds_with_metrics": 937,
   "funds_with_nav": 937,
   "nav_funds_received": 937,
-  "alpha_received": 922,
-  "beta_received": 922,
+  "alpha_received": 882,
+  "beta_received": 882,
   "alpha_beta_errors": [
+    {
+      "scheme_code": "141877",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "119771",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
     {
       "scheme_code": "152193",
       "error": "آلفا در پاسخ افق 3Y موجود نیست؛ بتا در پاسخ افق 3Y موجود نیست"
+    },
+    {
+      "scheme_code": "120447",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "120590",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "118989",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "118994",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "149790",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "140228",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "118870",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "148927",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "118269",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "150685",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "150639",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "151857",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "151792",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "147620",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "150636",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "149483",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "120392",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "150714",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "120465",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "151479",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "146381",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "150659",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "118569",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "149466",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "151181",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "151228",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "151691",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "134923",
+      "error": "520 Server Error: <none> for url: https://api.charliealpha.in/v1/mf/metrics/134923"
     },
     {
       "scheme_code": "152158",
@@ -528,12 +648,52 @@
       "error": "آلفا در پاسخ افق 3Y موجود نیست؛ بتا در پاسخ افق 3Y موجود نیست"
     },
     {
+      "scheme_code": "141925",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "150481",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "147919",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "151379",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
       "scheme_code": "152156",
       "error": "آلفا در پاسخ افق 3Y موجود نیست؛ بتا در پاسخ افق 3Y موجود نیست"
     },
     {
+      "scheme_code": "112957",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "151937",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "130860",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "135805",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
+      "scheme_code": "148921",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
+    },
+    {
       "scheme_code": "152212",
       "error": "آلفا در پاسخ افق 3Y موجود نیست؛ بتا در پاسخ افق 3Y موجود نیست"
+    },
+    {
+      "scheme_code": "148822",
+      "error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "152157",
@@ -5055,13 +5215,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0142,
-      "beta": 0.95,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 200",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "148789",
@@ -5627,13 +5787,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0061,
-      "beta": 0.63,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 50 ARBITRAGE",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "120186",
@@ -6719,13 +6879,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0036,
-      "beta": 1.05,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY COMPOSITE G-SEC INDEX",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "150326",
@@ -7239,13 +7399,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": -0.0019,
-      "beta": 0.9,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY COMPOSITE G-SEC INDEX",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "149786",
@@ -7499,13 +7659,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0258,
-      "beta": 0.85,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY MIDCAP 150",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "119019",
@@ -7915,13 +8075,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0206,
-      "beta": 0.89,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 10 YR BENCHMARK G-SEC",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "149106",
@@ -8175,13 +8335,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0556,
-      "beta": 1.04,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 500",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "140228",
@@ -8227,13 +8387,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0478,
-      "beta": 0.97,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY MIDCAP 150",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "134813",
@@ -8383,13 +8543,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0493,
-      "beta": 0.92,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 100",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "118479",
@@ -8643,13 +8803,13 @@
       "is_etf": true,
       "trading_type": "ETF؛ قابل معامله در بورس",
       "source": "MF",
-      "alpha": 0.2859,
-      "beta": 0.44,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 500",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "150824",
@@ -8851,13 +9011,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0143,
-      "beta": 0.94,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 100",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "150685",
@@ -8903,13 +9063,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0907,
-      "beta": 1.05,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 500",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "150639",
@@ -8955,13 +9115,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0131,
-      "beta": 0.95,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 200",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "151857",
@@ -9007,13 +9167,13 @@
       "is_etf": true,
       "trading_type": "ETF؛ قابل معامله در بورس",
       "source": "MF",
-      "alpha": -0.0023,
-      "beta": 0.9,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 500",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "118464",
@@ -9163,13 +9323,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0157,
-      "beta": 0.02,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 500",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "151262",
@@ -9579,13 +9739,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": -0.0038,
-      "beta": 0.9,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 500",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "150000",
@@ -9683,13 +9843,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": -0.0045,
-      "beta": 0.92,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 200",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "149483",
@@ -9735,13 +9895,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0266,
-      "beta": 1.08,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 200",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "120692",
@@ -9943,13 +10103,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0445,
-      "beta": 1.06,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 100",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "150187",
@@ -10047,13 +10207,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0242,
-      "beta": 0.85,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "DOMESTIC GOLD 995",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "148945",
@@ -10307,13 +10467,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.005,
-      "beta": 0.92,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 100",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "151762",
@@ -10411,13 +10571,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0132,
-      "beta": 0.22,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY COMPOSITE G-SEC INDEX",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "119788",
@@ -10619,13 +10779,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0772,
-      "beta": 1.27,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 50",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "149447",
@@ -10723,13 +10883,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0511,
-      "beta": 1.04,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY500 MULTICAP 50:25:25",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "149763",
@@ -10931,13 +11091,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0142,
-      "beta": 0.47,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 4-8 YR G-SEC INDEX",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "148559",
@@ -11035,13 +11195,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0774,
-      "beta": 1.27,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 50",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "143163",
@@ -11139,13 +11299,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0131,
-      "beta": 0.23,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY COMPOSITE G-SEC INDEX",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "151228",
@@ -11191,13 +11351,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": -0.0065,
-      "beta": 0.74,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY COMPOSITE G-SEC INDEX",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "151691",
@@ -11243,13 +11403,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0144,
-      "beta": 0.4,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY COMPOSITE G-SEC INDEX",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "119843",
@@ -11451,13 +11611,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.1251,
-      "beta": 0.29,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 500",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "520 Server Error: <none> for url: https://api.charliealpha.in/v1/mf/metrics/134923"
     },
     {
       "scheme_code": "152158",
@@ -11815,13 +11975,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0318,
-      "beta": 0.97,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 500",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "130314",
@@ -12023,13 +12183,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0059,
-      "beta": 0.51,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 500",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "151796",
@@ -12127,13 +12287,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0891,
-      "beta": 0.88,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY SMALLCAP 250",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "151739",
@@ -12231,13 +12391,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0711,
-      "beta": 1.05,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 500",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "119028",
@@ -12595,13 +12755,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0722,
-      "beta": 1.27,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 50",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "151572",
@@ -12959,13 +13119,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0778,
-      "beta": 1.27,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 50",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "149859",
@@ -13271,13 +13431,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.1479,
-      "beta": 0.37,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 500",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "149936",
@@ -13375,13 +13535,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0279,
-      "beta": 1.0,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 500",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "148921",
@@ -13427,13 +13587,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": 0.0276,
-      "beta": 0.94,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY500 MULTICAP 50:25:25",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "152212",
@@ -13583,13 +13743,13 @@
       "is_etf": false,
       "trading_type": "غیر ETF؛ صدور و ابطال از مسیر صندوق یا پلتفرم",
       "source": "MF",
-      "alpha": -0.0053,
-      "beta": 0.88,
-      "alpha_beta_sample_count": null,
-      "alpha_beta_benchmark": "NIFTY 200",
-      "alpha_beta_as_of": "2026-11-27",
+      "alpha": null,
+      "beta": null,
+      "alpha_beta_sample_count": 0.0,
+      "alpha_beta_benchmark": "",
+      "alpha_beta_as_of": "",
       "alpha_beta_source": "Charlie Alpha API",
-      "alpha_beta_error": ""
+      "alpha_beta_error": "HTTPSConnectionPool(host='api.charliealpha.in', port=443): Read timed out. (read timeout=12)"
     },
     {
       "scheme_code": "144339",
