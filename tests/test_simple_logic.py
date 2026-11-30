@@ -208,6 +208,28 @@ class TestFundRanking(unittest.TestCase):
 
 
 class TestFundData(unittest.TestCase):
+    def test_records_actual_nav_date_separately_from_common_reference_date(self):
+        today = pd.Timestamp.now(tz="Asia/Kolkata").normalize().tz_localize(None)
+        dates = pd.date_range(end=today, periods=1100, freq="D")
+        rows = []
+        for date in dates:
+            rows.append({
+                "scheme_code": "101", "scheme_name": "Fund A",
+                "date": date, "nav": 100 + (date - dates[0]).days * 0.01
+            })
+        for date in dates[:-2]:
+            rows.append({
+                "scheme_code": "202", "scheme_name": "Fund B",
+                "date": date, "nav": 100 + (date - dates[0]).days * 0.01
+            })
+        result = محاسبه_شاخص_ها(pd.DataFrame(rows))
+        fund_a = result[result["scheme_code"] == "101"].iloc[0]
+        fund_b = result[result["scheme_code"] == "202"].iloc[0]
+        self.assertEqual(fund_a["metrics_as_of"], today.strftime("%Y-%m-%d"))
+        self.assertEqual(fund_b["metrics_as_of"], today.strftime("%Y-%m-%d"))
+        self.assertEqual(fund_b["nav_as_of"], (today - pd.Timedelta(days=2)).strftime("%Y-%m-%d"))
+        self.assertEqual(int(fund_b["nav_lag_days"]), 2)
+
     def test_category_matching_is_exact(self):
         self.assertEqual(
             simple_data.پیدا_کردن_گروه("Large Cap Fund"),
