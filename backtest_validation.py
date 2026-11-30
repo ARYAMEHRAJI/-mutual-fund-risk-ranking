@@ -28,35 +28,53 @@ def index_before(dates, target):
     return int(np.searchsorted(dates, pd.Timestamp(target).to_datetime64(), side="right") - 1)
 
 
-def forward_return(dates, values, as_of, months, max_gap_days=7):
-    """بازدهی آینده را بدون استفاده از NAV بعد از تاریخ هدف محاسبه می‌کند."""
+def forward_outcomes(dates, values, as_of, months, max_gap_days=7):
+    """بازدهی، نوسان و افت آینده را فقط از NAV بعد از تاریخ بازآزمایی می‌سنجد."""
     start_index = index_before(dates, as_of)
     target = pd.Timestamp(as_of) + pd.DateOffset(months=months)
     end_index = index_before(dates, target)
 
+    empty = {
+        "forward_return": np.nan,
+        "forward_volatility": np.nan,
+        "forward_max_drawdown": np.nan,
+    }
     if start_index < 0 or end_index <= start_index:
-        return np.nan
+        return empty
 
     start_gap = (pd.Timestamp(as_of) - pd.Timestamp(dates[start_index])).days
     end_gap = (target - pd.Timestamp(dates[end_index])).days
     if start_gap > max_gap_days or end_gap > max_gap_days:
-        return np.nan
+        return empty
 
     path = np.asarray(values[start_index:end_index + 1], dtype=float)
     date_path = np.asarray(dates[start_index:end_index + 1])
     if len(path) < 2 or np.any(np.diff(date_path) <= np.timedelta64(0, "ns")):
-        return np.nan
+        return empty
     if np.any(~np.isfinite(path)) or np.any(path <= 0):
-        return np.nan
+        return empty
 
     daily_changes = path[1:] / path[:-1] - 1
-    # جهش بیش از ۵۰ درصد در دوره آینده، نتیجه را نامعتبر می‌کند؛
-    # این کنترل فقط برای ارزیابی نتیجه آینده است و در امتیاز تاریخ گذشته دخالت ندارد.
+    # جهش بیش از ۵۰ درصد در دوره آینده، نتیجه را نامعتبر می‌کند.
     if np.any(np.abs(daily_changes) > 0.50):
-        return np.nan
+        return empty
 
-    return float(path[-1] / path[0] - 1)
+    volatility = (
+        float(np.std(daily_changes, ddof=1) * np.sqrt(252))
+        if len(daily_changes) >= 10 else np.nan
+    )
+    drawdown = path / np.maximum.accumulate(path) - 1
 
+    return {
+        "forward_return": float(path[-1] / path[0] - 1),
+        "forward_volatility": volatility,
+        "forward_max_drawdown": float(np.min(drawdown)),
+    }
+
+
+def forward_return(dates, values, as_of, months, max_gap_days=7):
+    """سازگاری با آزمون‌های قبلی؛ فقط بازدهی آینده را برمی‌گرداند."""
+    return forward_outcomes(dates, values, as_of, months, max_gap_days)["forward_return"]
 
 def historical_return(dates, values, as_of, days, max_start_gap):
     target = pd.Timestamp(as_of) - pd.Timedelta(days=days)
@@ -154,31 +172,40 @@ def metrics_at_date(frame, as_of, fund_group):
 
 def evaluate_rankings(all_rows):
     details = []
-    score_columns = STRATEGIES
 
     for (as_of, fund_group), group in all_rows.groupby(["metrics_as_of", "fund_group"]):
         for horizon, return_column in HORIZONS.items():
-            valid = group.dropna(subset=[return_column]).copy()
+            volatility_column = f"forward_volatility_{horizon}m"
+            drawdown_column = f"forward_max_drawdown_{horizon}m"
+            valid = group.dropna(
+                subset=[return_column, volatility_column, drawdown_column]
+            ).copy()
             if len(valid) < 10:
                 continue
 
-            count = max(1, int(np.ceil(len(valid) * 0.20)))
             group_mean = float(valid[return_column].mean())
             group_median = float(valid[return_column].median())
 
-            for strategy, score_column in score_columns.items():
+            for strategy, score_column in STRATEGIES.items():
                 sample = valid.dropna(subset=[score_column]).copy()
                 if len(sample) < 10:
                     continue
 
+                count = max(1, int(np.ceil(len(sample) * 0.20)))
                 sample = sample.sort_values(score_column, ascending=False)
                 top = sample.head(count)
                 bottom = sample.tail(count)
-                رتبه_امتیاز = sample[score_column].rank(method="average")
-                رتبه_بازده = sample[return_column].rank(method="average")
-                correlation = رتبه_امتیاز.corr(رتبه_بازده, method="pearson")
-                top_mean = float(top[return_column].mean())
-                bottom_mean = float(bottom[return_column].mean())
+
+                rank_score = sample[score_column].rank(method="average")
+                rank_return = sample[return_column].rank(method="average")
+                correlation = rank_score.corr(rank_return, method="pearson")
+
+                top_return = float(top[return_column].mean())
+                bottom_return = float(bottom[return_column].mean())
+                top_volatility = float(top[volatility_column].mean())
+                bottom_volatility = float(bottom[volatility_column].mean())
+                top_drawdown = float(top[drawdown_column].mean())
+                bottom_drawdown = float(bottom[drawdown_column].mean())
 
                 details.append({
                     "as_of": as_of,
@@ -186,12 +213,20 @@ def evaluate_rankings(all_rows):
                     "strategy": strategy,
                     "horizon_months": horizon,
                     "funds": int(len(sample)),
-                    "top_20_return": top_mean,
-                    "bottom_20_return": bottom_mean,
-                    "top_minus_bottom": top_mean - bottom_mean,
+                    "top_20_return": top_return,
+                    "bottom_20_return": bottom_return,
+                    "top_minus_bottom": top_return - bottom_return,
                     "spearman_correlation": float(correlation) if pd.notna(correlation) else np.nan,
-                    "top_20_beats_group_mean": bool(top_mean > group_mean),
-                    "top_20_beats_group_median": bool(top_mean > group_median),
+                    "top_20_beats_group_mean": bool(top_return > group_mean),
+                    "top_20_beats_group_median": bool(top_return > group_median),
+                    "top_20_volatility": top_volatility,
+                    "bottom_20_volatility": bottom_volatility,
+                    "top_minus_bottom_volatility": top_volatility - bottom_volatility,
+                    "top_20_lower_volatility": bool(top_volatility < bottom_volatility),
+                    "top_20_max_drawdown": top_drawdown,
+                    "bottom_20_max_drawdown": bottom_drawdown,
+                    "top_minus_bottom_max_drawdown": top_drawdown - bottom_drawdown,
+                    "top_20_better_drawdown": bool(top_drawdown > bottom_drawdown),
                 })
 
     detail = pd.DataFrame(details)
@@ -214,10 +249,17 @@ def evaluate_rankings(all_rows):
             ),
             "top_20_beats_group_mean_rate": float(group["top_20_beats_group_mean"].mean()),
             "top_20_beats_group_median_rate": float(group["top_20_beats_group_median"].mean()),
+            "average_top_20_volatility": float(group["top_20_volatility"].mean()),
+            "average_bottom_20_volatility": float(group["bottom_20_volatility"].mean()),
+            "average_top_minus_bottom_volatility": float(group["top_minus_bottom_volatility"].mean()),
+            "top_20_lower_volatility_rate": float(group["top_20_lower_volatility"].mean()),
+            "average_top_20_max_drawdown": float(group["top_20_max_drawdown"].mean()),
+            "average_bottom_20_max_drawdown": float(group["bottom_20_max_drawdown"].mean()),
+            "average_top_minus_bottom_max_drawdown": float(group["top_minus_bottom_max_drawdown"].mean()),
+            "top_20_better_drawdown_rate": float(group["top_20_better_drawdown"].mean()),
         })
 
     return pd.DataFrame(summary), detail
-
 
 def json_safe(value):
     if isinstance(value, dict):
@@ -304,15 +346,26 @@ def main():
             continue
 
         for horizon, column in HORIZONS.items():
-            ranked[column] = [
-                forward_return(
+            outcomes = [
+                forward_outcomes(
                     histories[str(code)]["date"].to_numpy(dtype="datetime64[ns]"),
                     histories[str(code)]["nav"].to_numpy(dtype=float),
                     as_of,
                     horizon,
                 )
-                if str(code) in histories else np.nan
+                if str(code) in histories else {
+                    "forward_return": np.nan,
+                    "forward_volatility": np.nan,
+                    "forward_max_drawdown": np.nan,
+                }
                 for code in ranked["scheme_code"]
+            ]
+            ranked[column] = [item["forward_return"] for item in outcomes]
+            ranked[f"forward_volatility_{horizon}m"] = [
+                item["forward_volatility"] for item in outcomes
+            ]
+            ranked[f"forward_max_drawdown_{horizon}m"] = [
+                item["forward_max_drawdown"] for item in outcomes
             ]
 
         ranked["metrics_as_of"] = as_of.strftime("%Y-%m-%d")
@@ -346,7 +399,8 @@ def main():
             "Historical AUM is unavailable in the current source and is excluded; therefore this test evaluates the score without the 10% AUM component.",
             "Results are NAV-based and do not include ETF market-price premiums/discounts, transaction costs, taxes, or investor cash flows.",
             "The test is observational and does not prove that the questionnaire or score causes better investment outcomes.",
-            "Forward periods with stale NAV or a daily NAV jump above 50% are excluded from outcome evaluation."
+            "Forward periods with stale NAV or a daily NAV jump above 50% are excluded from outcome evaluation.",
+            "Forward realized volatility and maximum drawdown are evaluated separately from forward return; lower volatility and less-negative drawdown indicate lower realized risk."
         ],
         "summary": summary.to_dict(orient="records"),
     }
