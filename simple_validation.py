@@ -1,0 +1,270 @@
+"""Strict data-quality gates for the simplified India mutual-fund dashboard.
+
+The validator never silently repairs NAV values. Invalid rows are removed with
+counts recorded; a scheme with contradictory duplicates or suspicious jumps is
+quarantined from ranking until its source data can be verified.
+"""
+import math
+import re
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+import numpy as np
+import pandas as pd
+
+MAX_NAV_STALENESS_DAYS = 7
+MAX_SUSPICIOUS_DAILY_MOVE = 0.50
+
+SUPPORTED_GROUPS = {
+    "Equity - Large Cap", "Equity - Mid Cap", "Equity - Small Cap",
+    "Equity - Flexi Cap", "Equity - Multi Cap", "Equity - Focused",
+    "Equity - Sectoral", "Equity - Thematic",
+    "Debt - Overnight", "Debt - Liquid", "Debt - Ultra Short Duration",
+    "Debt - Low Duration", "Debt - Money Market", "Debt - Short Duration",
+    "Debt - Medium Duration", "Debt - Medium to Long Duration",
+    "Debt - Long Duration", "Debt - Dynamic Bond", "Debt - Corporate Bond",
+    "Debt - Credit Risk", "Debt - Banking and PSU", "Debt - Gilt",
+    "Debt - Gilt 10Y", "Debt - Floater",
+    "Hybrid - Conservative", "Hybrid - Balanced", "Hybrid - Aggressive",
+    "Hybrid - Dynamic Allocation", "Hybrid - Multi Asset",
+    "Hybrid - Equity Savings", "Hybrid - Arbitrage",
+    "Other - Index", "Other - Debt Index", "Other - Gold", "Other - Silver",
+}
+
+REQUIRED_SNAPSHOT_FIELDS = {
+    "updated_at_utc", "metrics_as_of", "source_funds", "eligible_funds",
+    "analyzed_funds", "results",
+}
+REQUIRED_RESULT_FIELDS = {"scheme_code", "scheme_name", "fund_group", "metrics_as_of"}
+
+
+def india_today():
+    return pd.Timestamp.now(tz="Asia/Kolkata").normalize().tz_localize(None)
+
+
+def normalize_scheme_code(value):
+    text = str(value).strip()
+    if text.endswith(".0"):
+        text = text[:-2]
+    if not re.fullmatch(r"[0-9]+", text):
+        return None
+    return text
+
+
+def validate_fund_metadata(metadata):
+    """Fail closed if the provider metadata is structurally unsafe."""
+    if not isinstance(metadata, pd.DataFrame) or metadata.empty:
+        raise ValueError("فهرست صندوق‌ها خالی یا نامعتبر است.")
+    required = {
+        "scheme_code", "scheme_name", "is_active", "scheme_plan",
+        "scheme_option", "scheme_type", "first_date",
+    }
+    missing = required.difference(metadata.columns)
+    if missing:
+        raise ValueError("ستون‌های ضروری اطلاعات صندوق ناقص است: " + ", ".join(sorted(missing)))
+
+    data = metadata.copy()
+    data["scheme_code"] = data["scheme_code"].map(normalize_scheme_code)
+    if data["scheme_code"].isna().any():
+        raise ValueError("در فهرست منبع، کد صندوق نامعتبر وجود دارد.")
+    if data["scheme_name"].isna().any() or data["scheme_name"].astype(str).str.strip().eq("").any():
+        raise ValueError("نام بعضی صندوق‌ها خالی است.")
+
+    duplicates = data[data["scheme_code"].duplicated(keep=False)]
+    if not duplicates.empty:
+        conflicts = duplicates.groupby("scheme_code")["scheme_name"].nunique()
+        if (conflicts > 1).any():
+            raise ValueError("یک کد صندوق با چند نام متفاوت از منبع دریافت شده است.")
+        # Identical duplicate records are harmless; retain one deterministic row.
+        data = data.drop_duplicates("scheme_code", keep="last")
+
+    data["first_date"] = pd.to_datetime(data["first_date"], errors="coerce")
+    if data["first_date"].isna().any():
+        raise ValueError("تاریخ شروع فعالیت بعضی طرح‌ها قابل تشخیص نیست.")
+    future_start = data["first_date"] > india_today()
+    if future_start.any():
+        raise ValueError("تاریخ شروع بعضی طرح‌ها در آینده ثبت شده است.")
+    return data.reset_index(drop=True)
+
+
+def validate_nav_data(nav, expected_codes=None, as_of_date=None,
+                      max_staleness_days=MAX_NAV_STALENESS_DAYS):
+    """Return only defensible NAV observations plus a transparent QA report."""
+    if not isinstance(nav, pd.DataFrame) or nav.empty:
+        raise ValueError("تاریخچه NAV خالی است.")
+    required = {"scheme_code", "scheme_name", "date", "nav"}
+    missing = required.difference(nav.columns)
+    if missing:
+        raise ValueError("ستون‌های ضروری NAV ناقص است: " + ", ".join(sorted(missing)))
+
+    data = nav.copy()
+    received_rows = len(data)
+    data["scheme_code"] = data["scheme_code"].map(normalize_scheme_code)
+    data["date"] = pd.to_datetime(data["date"], errors="coerce")
+    data["nav"] = pd.to_numeric(data["nav"], errors="coerce")
+    data["nav"] = data["nav"].replace([np.inf, -np.inf], np.nan)
+
+    invalid_code = data["scheme_code"].isna()
+    invalid_value = data["date"].isna() | data["nav"].isna() | (data["nav"] <= 0)
+    invalid_name = data["scheme_name"].isna() | data["scheme_name"].astype(str).str.strip().eq("")
+    invalid_rows = int((invalid_code | invalid_value | invalid_name).sum())
+    data = data.loc[~(invalid_code | invalid_value | invalid_name)].copy()
+
+    if expected_codes is not None:
+        expected = {normalize_scheme_code(x) for x in expected_codes}
+        expected.discard(None)
+        unexpected = set(data["scheme_code"]) - expected
+        data = data[data["scheme_code"].isin(expected)].copy()
+    else:
+        unexpected = set()
+
+    today = pd.Timestamp(as_of_date) if as_of_date is not None else india_today()
+    if today.tzinfo is not None:
+        today = today.tz_localize(None)
+    today = today.normalize()
+    future_mask = data["date"].dt.normalize() > today
+    future_rows = int(future_mask.sum())
+    data = data.loc[~future_mask].copy()
+
+    # Conflicting values for the same scheme/date are not safe to choose between.
+    duplicate_mask = data.duplicated(["scheme_code", "date"], keep=False)
+    conflicting_codes = set()
+    if duplicate_mask.any():
+        duplicate_rows = data.loc[duplicate_mask]
+        spreads = duplicate_rows.groupby(["scheme_code", "date"])["nav"].agg(
+            lambda values: (values.max() - values.min()) / values.median()
+            if values.median() > 0 else math.inf
+        )
+        bad_keys = spreads[spreads > 0.001].index
+        conflicting_codes = {str(code) for code, _ in bad_keys}
+        data = data[~data["scheme_code"].isin(conflicting_codes)].copy()
+        data = data.drop_duplicates(["scheme_code", "date"], keep="last")
+
+    data = data.sort_values(["scheme_code", "date"]).reset_index(drop=True)
+
+    # A single >50% daily NAV move is quarantined rather than silently corrected.
+    suspicious_codes = set()
+    suspicious_reasons = {}
+    for code, group in data.groupby("scheme_code", sort=False):
+        changes = group["nav"].pct_change().replace([np.inf, -np.inf], np.nan)
+        large = changes[changes.abs() > MAX_SUSPICIOUS_DAILY_MOVE]
+        if not large.empty:
+            suspicious_codes.add(str(code))
+            suspicious_reasons[str(code)] = (
+                "تغییر روزانه NAV بیش از ۵۰٪؛ نیازمند بررسی منبع"
+            )
+    if suspicious_codes:
+        data = data[~data["scheme_code"].isin(suspicious_codes)].copy()
+
+    latest_by_fund = data.groupby("scheme_code")["date"].max()
+    stale_codes = {
+        str(code) for code, last_date in latest_by_fund.items()
+        if (today - pd.Timestamp(last_date).normalize()).days > max_staleness_days
+    }
+    if stale_codes:
+        data = data[~data["scheme_code"].isin(stale_codes)].copy()
+
+    if data.empty:
+        raise ValueError(
+            "پس از کنترل تاریخ، مقدار NAV، کد صندوق، داده تکراری و جهش‌های مشکوک، "
+            "هیچ صندوق دارای داده معتبر و به‌روز باقی نماند."
+        )
+
+    report = {
+        "received_rows": int(received_rows),
+        "valid_rows": int(len(data)),
+        "invalid_rows_removed": invalid_rows,
+        "future_rows_removed": future_rows,
+        "unexpected_scheme_codes": sorted(unexpected),
+        "conflicting_duplicate_scheme_codes": sorted(conflicting_codes),
+        "suspicious_jump_scheme_codes": sorted(suspicious_codes),
+        "suspicious_jump_reasons": suspicious_reasons,
+        "stale_scheme_codes": sorted(stale_codes),
+        "valid_funds": int(data["scheme_code"].nunique()),
+        "latest_nav_date": data["date"].max().strftime("%Y-%m-%d"),
+        "checked_at_india": today.strftime("%Y-%m-%d"),
+    }
+    return data.reset_index(drop=True), report
+
+
+def validate_snapshot_payload(payload, max_staleness_days=MAX_NAV_STALENESS_DAYS):
+    """Reject malformed, stale, duplicated, or numerically impossible snapshots."""
+    if not isinstance(payload, dict):
+        raise ValueError("ساختار فایل داده روزانه معتبر نیست.")
+    missing = REQUIRED_SNAPSHOT_FIELDS.difference(payload)
+    if missing:
+        raise ValueError("فیلدهای ضروری فایل داده ناقص است: " + ", ".join(sorted(missing)))
+    if not isinstance(payload["results"], list) or not payload["results"]:
+        raise ValueError("فایل داده روزانه هیچ نتیجه‌ای ندارد.")
+
+    try:
+        updated = pd.Timestamp(payload["updated_at_utc"])
+        as_of = pd.Timestamp(payload["metrics_as_of"])
+    except Exception as exc:
+        raise ValueError("تاریخ به‌روزرسانی یا تاریخ محاسبات معتبر نیست.") from exc
+    if pd.isna(updated) or pd.isna(as_of):
+        raise ValueError("تاریخ فایل داده نامعتبر است.")
+    if updated.tzinfo is None:
+        updated = updated.tz_localize("UTC")
+    today = india_today()
+    if as_of.normalize() > today:
+        raise ValueError("تاریخ محاسبات فایل در آینده قرار دارد.")
+    if (today - as_of.normalize()).days > max_staleness_days:
+        raise ValueError("داده روزانه بیش از حد مجاز قدیمی است؛ به‌روزرسانی جدید لازم است.")
+
+    results = pd.DataFrame(payload["results"])
+    missing_result = REQUIRED_RESULT_FIELDS.difference(results.columns)
+    if missing_result:
+        raise ValueError("ستون‌های ضروری نتایج ناقص است: " + ", ".join(sorted(missing_result)))
+    results["scheme_code"] = results["scheme_code"].map(normalize_scheme_code)
+    if results["scheme_code"].isna().any():
+        raise ValueError("در نتایج، کد صندوق نامعتبر وجود دارد.")
+    if results["scheme_code"].duplicated().any():
+        raise ValueError("در فایل داده، رکورد تکراری برای یک کد صندوق وجود دارد.")
+    if results["scheme_name"].isna().any() or results["scheme_name"].astype(str).str.strip().eq("").any():
+        raise ValueError("نام صندوق در بخشی از نتایج خالی است.")
+    invalid_groups = set(results["fund_group"].dropna().astype(str)) - SUPPORTED_GROUPS
+    if invalid_groups or results["fund_group"].isna().any():
+        raise ValueError("گروه‌بندی ناشناخته یا خالی در نتایج وجود دارد.")
+
+    numeric_columns = [
+        "return_1w", "return_1m", "return_3m", "return_6m", "return_1y",
+        "return_3y", "volatility", "max_drawdown", "sharpe", "sortino",
+        "alpha", "beta", "aum_cr",
+    ]
+    for column in numeric_columns:
+        if column in results:
+            values = pd.to_numeric(results[column], errors="coerce")
+            raw_present = results[column].notna()
+            if (raw_present & values.isna()).any():
+                raise ValueError("مقدار غیرعددی در ستون " + column + " وجود دارد.")
+            finite = values.dropna().map(math.isfinite)
+            if not finite.all():
+                raise ValueError("مقدار بی‌نهایت در ستون " + column + " وجود دارد.")
+    for column in ["volatility", "aum_cr"]:
+        if column in results:
+            values = pd.to_numeric(results[column], errors="coerce")
+            if (values.dropna() < 0).any():
+                raise ValueError("مقدار منفی در ستون " + column + " وجود دارد.")
+    if "max_drawdown" in results:
+        drawdown = pd.to_numeric(results["max_drawdown"], errors="coerce").dropna()
+        if ((drawdown < -1.000001) | (drawdown > 0.000001)).any():
+            raise ValueError("مقدار افت سرمایه خارج از بازه منطقی است.")
+    for column in [c for c in results.columns if c.endswith("_score")]:
+        values = pd.to_numeric(results[column], errors="coerce").dropna()
+        if ((values < 0) | (values > 100)).any():
+            raise ValueError("امتیاز خارج از بازه صفر تا صد در ستون " + column + " وجود دارد.")
+
+    counts = ["source_funds", "eligible_funds", "analyzed_funds"]
+    for field in counts:
+        try:
+            value = int(payload[field])
+        except (TypeError, ValueError):
+            raise ValueError("آمار تعداد صندوق‌ها معتبر نیست: " + field)
+        if value < 0:
+            raise ValueError("آمار تعداد صندوق‌ها نمی‌تواند منفی باشد: " + field)
+    if int(payload["analyzed_funds"]) != len(results):
+        raise ValueError("تعداد صندوق‌های اعلام‌شده با تعداد رکوردهای فایل یکسان نیست.")
+    if int(payload["eligible_funds"]) < int(payload["analyzed_funds"]):
+        raise ValueError("تعداد تحلیل‌شده از تعداد واجد شرایط بیشتر است.")
+    return payload
