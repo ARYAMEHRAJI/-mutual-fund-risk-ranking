@@ -88,6 +88,112 @@ def validate_fund_metadata(metadata):
     return data.reset_index(drop=True)
 
 
+def validate_nav_against_amfi(nav, amfi_nav, expected_codes=None,
+                              tolerance=0.0001, minimum_match_ratio=0.95):
+    """آخرین NAV منبع اصلی را با فایل رسمی AMFI تطبیق می‌دهد."""
+    required = {"scheme_code", "date", "nav"}
+    if not isinstance(nav, pd.DataFrame) or nav.empty:
+        raise ValueError("تاریخچه NAV برای تطبیق با AMFI خالی است.")
+    if not isinstance(amfi_nav, pd.DataFrame) or amfi_nav.empty:
+        raise ValueError("فایل رسمی NAV از AMFI خالی است.")
+    if not required.issubset(nav.columns) or not required.issubset(amfi_nav.columns):
+        raise ValueError("ستون‌های لازم برای تطبیق NAV با AMFI ناقص است.")
+
+    داده = nav.copy()
+    رسمی = amfi_nav.copy()
+    for جدول in [داده, رسمی]:
+        جدول["scheme_code"] = جدول["scheme_code"].map(normalize_scheme_code)
+        جدول["date"] = pd.to_datetime(جدول["date"], errors="coerce")
+        جدول["nav"] = pd.to_numeric(جدول["nav"], errors="coerce")
+        جدول.dropna(subset=["scheme_code", "date", "nav"], inplace=True)
+        جدول.drop(جدول[جدول["nav"] <= 0].index, inplace=True)
+
+    if expected_codes is None:
+        expected = set(داده["scheme_code"].dropna()) | set(رسمی["scheme_code"].dropna())
+    else:
+        expected = {normalize_scheme_code(code) for code in expected_codes}
+        expected.discard(None)
+
+    # اگر AMFI برای یک کد و تاریخ دو مقدار متفاوت ثبت کرده باشد، آن کد امن نیست.
+    تکراری = رسمی[رسمی.duplicated(["scheme_code", "date"], keep=False)]
+    متناقض = set()
+    if not تکراری.empty:
+        تعداد_مقادیر = تکراری.groupby(["scheme_code", "date"])["nav"].nunique()
+        متناقض = {str(code) for code, _ in تعداد_مقادیر[تعداد_مقادیر > 1].index}
+
+    آخرین_داده = (
+        داده.sort_values(["scheme_code", "date"])
+        .drop_duplicates("scheme_code", keep="last")
+        .set_index("scheme_code")
+    )
+    آخرین_رسمی = (
+        رسمی.sort_values(["scheme_code", "date"])
+        .drop_duplicates("scheme_code", keep="last")
+        .set_index("scheme_code")
+    )
+
+    تطبیق_شده = []
+    اختلاف_ها = []
+    for کد in sorted(expected):
+        if کد in متناقض:
+            اختلاف_ها.append({"scheme_code": کد, "reason": "مقادیر متناقض در فایل رسمی AMFI"})
+            continue
+        if کد not in آخرین_داده.index:
+            اختلاف_ها.append({"scheme_code": کد, "reason": "NAV در منبع اصلی موجود نیست"})
+            continue
+        if کد not in آخرین_رسمی.index:
+            اختلاف_ها.append({"scheme_code": کد, "reason": "کد در فایل رسمی AMFI پیدا نشد"})
+            continue
+
+        ردیف_منبع = آخرین_داده.loc[کد]
+        ردیف_رسمی = آخرین_رسمی.loc[کد]
+        تاریخ_منبع = pd.Timestamp(ردیف_منبع["date"]).normalize()
+        تاریخ_رسمی = pd.Timestamp(ردیف_رسمی["date"]).normalize()
+        مقدار_منبع = float(ردیف_منبع["nav"])
+        مقدار_رسمی = float(ردیف_رسمی["nav"])
+
+        if تاریخ_منبع != تاریخ_رسمی:
+            علت = "تاریخ آخرین NAV با AMFI یکسان نیست"
+        elif abs(مقدار_منبع - مقدار_رسمی) > tolerance:
+            علت = "مقدار آخرین NAV با AMFI یکسان نیست"
+        else:
+            تطبیق_شده.append(کد)
+            continue
+
+        اختلاف_ها.append({
+            "scheme_code": کد,
+            "reason": علت,
+            "source_date": تاریخ_منبع.strftime("%Y-%m-%d"),
+            "amfi_date": تاریخ_رسمی.strftime("%Y-%m-%d"),
+            "source_nav": مقدار_منبع,
+            "amfi_nav": مقدار_رسمی,
+        })
+
+    نسبت_تطبیق = len(تطبیق_شده) / len(expected) if expected else 0
+    گزارش = {
+        "official_source": "AMFI NAVAll.txt",
+        "expected_funds": len(expected),
+        "matched_funds": len(تطبیق_شده),
+        "mismatched_funds": len(اختلاف_ها),
+        "match_ratio": round(نسبت_تطبیق, 4),
+        "tolerance": tolerance,
+        "mismatches": اختلاف_ها,
+        "checked_at_india": india_today().strftime("%Y-%m-%d"),
+    }
+
+    if نسبت_تطبیق < minimum_match_ratio:
+        raise ValueError(
+            "تطبیق NAV با AMFI فقط "
+            + str(round(نسبت_تطبیق * 100, 1))
+            + " درصد موفق بود؛ انتشار داده جدید متوقف شد."
+        )
+
+    داده = داده[داده["scheme_code"].isin(تطبیق_شده)].copy()
+    if داده.empty:
+        raise ValueError("هیچ صندوقی پس از تطبیق با AMFI باقی نماند.")
+    return داده.reset_index(drop=True), گزارش
+
+
 def validate_nav_data(nav, expected_codes=None, as_of_date=None,
                       max_staleness_days=MAX_NAV_STALENESS_DAYS):
     """Return only defensible NAV observations plus a transparent QA report."""
