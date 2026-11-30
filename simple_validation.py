@@ -72,9 +72,13 @@ def validate_fund_metadata(metadata):
 
     duplicates = data[data["scheme_code"].duplicated(keep=False)]
     if not duplicates.empty:
-        conflicts = duplicates.groupby("scheme_code")["scheme_name"].nunique()
-        if (conflicts > 1).any():
-            raise ValueError("یک کد صندوق با چند نام متفاوت از منبع دریافت شده است.")
+        identity_columns = [c for c in [
+            "scheme_name", "scheme_plan", "scheme_option", "scheme_type",
+            "is_active", "first_date", "scheme_sub_category", "category_sub",
+        ] if c in duplicates.columns]
+        conflicts = duplicates.groupby("scheme_code")[identity_columns].nunique(dropna=False)
+        if conflicts.gt(1).any(axis=None):
+            raise ValueError("یک کد صندوق با مشخصات متناقض از منبع دریافت شده است.")
         # Identical duplicate records are harmless; retain one deterministic row.
         data = data.drop_duplicates("scheme_code", keep="last")
 
