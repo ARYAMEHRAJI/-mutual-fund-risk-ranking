@@ -627,5 +627,17 @@ def main():
     print("\nگزارش در reports/backtest_summary.json و جزئیات در reports/backtest_group_detail.csv ذخیره شد.")
 
 
+    print("خلاصه عملکرد سبدهای پنج‌صندوقی:")
+    if not portfolio_summary.empty:
+        print(portfolio_summary.to_string(index=False, formatters={
+            "average_return": "{:.2%}".format,
+            "median_return": "{:.2%}".format,
+            "average_volatility": "{:.2%}".format,
+            "average_max_drawdown": "{:.2%}".format,
+            "positive_month_rate": "{:.1%}".format,
+            "beats_1y_momentum_rate": lambda value: "—" if pd.isna(value) else f"{value:.1%}",
+        }))
+
+
 if __name__ == "__main__":
     main()
