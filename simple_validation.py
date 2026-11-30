@@ -222,8 +222,8 @@ def validate_aum_data(aum, expected_codes=None, as_of_date=None,
         if group["aum_as_of"].max().normalize() < today - pd.Timedelta(days=max_staleness_days):
             stale_codes.add(str(code))
     data = data[~data["scheme_code"].isin(stale_codes)].copy()
-    conflicts = data.groupby("scheme_code")["aum_cr"].nunique()
-    conflict_codes = set(conflicts[conflicts > 1].index.astype(str))
+    conflicts = data.groupby(["scheme_code", "aum_as_of"])["aum_cr"].nunique()
+    conflict_codes = {str(code) for code, _ in conflicts[conflicts > 1].index}
     if conflict_codes:
         data = data[~data["scheme_code"].isin(conflict_codes)].copy()
     data = data.sort_values("aum_as_of").drop_duplicates("scheme_code", keep="last")
