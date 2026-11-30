@@ -6,11 +6,11 @@ import pandas as pd
 import plotly.graph_objects as go
 import html
 
-from simple_data import دریافت_صندوق_ها, انتخاب_صندوق_ها, دریافت_nav, دریافت_nav_رسمی_amfi, دریافت_دارایی_تحت_مدیریت
+from simple_data import دریافت_صندوق_ها, انتخاب_صندوق_ها, دریافت_nav, دریافت_دارایی_تحت_مدیریت
 from simple_metrics import محاسبه_شاخص_ها, دریافت_آلفا_بتا_از_سرویس
 from simple_ranking import رتبه_بندی, انتخاب_صندوق_های_متنوع, محاسبه_وزن_سبد
 from simple_database import ذخیره_نتایج, آمار_پایگاه_داده
-from simple_validation import validate_fund_metadata, validate_nav_data, validate_nav_against_amfi, validate_aum_data, validate_snapshot_payload
+from simple_validation import validate_fund_metadata, validate_nav_data, validate_aum_data, validate_snapshot_payload
 
 
 st.set_page_config(
@@ -72,11 +72,6 @@ def دریافت_فهرست_ذخیره_شده():
 @st.cache_data(ttl=3600, show_spinner=False)
 def دریافت_nav_ذخیره_شده(کدها):
     return دریافت_nav(list(کدها))
-
-
-@st.cache_data(ttl=3600, show_spinner=False)
-def دریافت_nav_رسمی_ذخیره_شده(کدها):
-    return دریافت_nav_رسمی_amfi(list(کدها))
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
@@ -791,14 +786,9 @@ if st.session_state.get("شروع_تحلیل", False):
         
                         کدهای_واجد_شرایط = صندوق_های_انتخابی["scheme_code"].astype(str).tolist()
                         nav = دریافت_nav_ذخیره_شده(tuple(کدهای_واجد_شرایط))
-                        nav_رسمی = دریافت_nav_رسمی_ذخیره_شده(tuple(کدهای_واجد_شرایط))
-                        nav, گزارش_تطبیق_AMFI = validate_nav_against_amfi(
-                            nav, nav_رسمی, expected_codes=کدهای_واجد_شرایط
-                        )
                         nav, گزارش_کیفیت_NAV = validate_nav_data(
                             nav, expected_codes=کدهای_واجد_شرایط
                         )
-                        گزارش_کیفیت_NAV["amfi_crosscheck"] = گزارش_تطبیق_AMFI
                         تعداد_دارای_nav = int(nav["scheme_code"].nunique())
                         شاخص_ها = محاسبه_شاخص_ها(nav)
         
@@ -891,7 +881,7 @@ if st.session_state.get("شروع_تحلیل", False):
                             raise RuntimeError("هیچ صندوقی حداقل شرایط لازم برای رتبه‌بندی را نداشت.")
         
                         نتیجه = انتخاب_صندوق_های_متنوع(
-                            نتیجه_قابل_رتبه, ستون_امتیاز, تعداد=5, حداکثر_از_هر_گروه=2
+                            نتیجه_قابل_رتبه, ستون_امتیاز, تعداد=5, حداکثر_از_هر_گروه=1
                         )
         
                         منابع_شاخص = [{
@@ -966,12 +956,7 @@ if st.session_state.get("نمایش_نتیجه", False):
         st.write("ردیف‌های نامعتبر یا آینده حذف‌شده:", int(گزارش_NAV.get("invalid_rows_removed", 0)) + int(گزارش_NAV.get("future_rows_removed", 0)))
         st.write("صندوق‌های دارای جهش مشکوک و کنارگذاشته‌شده:", len(گزارش_NAV.get("suspicious_jump_scheme_codes", [])))
         st.write("صندوق‌های دارای NAV قدیمی و کنارگذاشته‌شده:", len(گزارش_NAV.get("stale_scheme_codes", [])))
-        تطبیق_AMFI = گزارش_NAV.get("amfi_crosscheck", {})
-        st.write(
-            "تطبیق موفق با فایل رسمی AMFI:",
-            str(تطبیق_AMFI.get("matched_funds", "—")) + " / " + str(تطبیق_AMFI.get("expected_funds", "—"))
-        )
-        st.write("مغایرت‌های NAV با AMFI:", تطبیق_AMFI.get("mismatched_funds", "—"))
+        st.write("تطبیق اجباری با AMFI در به‌روزرسانی روزانه اجرا نمی‌شود؛ کنترل‌های داخلی NAV همچنان فعال‌اند.")
         st.write("صندوق‌های دارای AUM معتبر:", گزارش_AUM.get("valid_aum_funds", "—"))
     تاریخ_گزارش_AUM = (
         نتیجه["aum_as_of"].dropna().max()
