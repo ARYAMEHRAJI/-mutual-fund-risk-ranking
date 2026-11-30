@@ -10,6 +10,7 @@ from simple_data import دریافت_صندوق_ها, انتخاب_صندوق_ه
 from simple_metrics import محاسبه_شاخص_ها, دریافت_آلفا_بتا_از_سرویس
 from simple_ranking import رتبه_بندی, انتخاب_صندوق_های_متنوع, محاسبه_وزن_سبد
 from simple_database import ذخیره_نتایج, آمار_پایگاه_داده
+from simple_validation import validate_fund_metadata, validate_nav_data, validate_snapshot_payload
 
 
 st.set_page_config(
@@ -241,7 +242,9 @@ if صفحه_فعال == "مقایسه صندوق‌ها":
         st.stop()
 
     try:
-        تصویر_مقایسه = json.loads(مسیر_داده_مقایسه.read_text(encoding="utf-8"))
+        تصویر_مقایسه = validate_snapshot_payload(
+            json.loads(مسیر_داده_مقایسه.read_text(encoding="utf-8"))
+        )
         همه_صندوق_های_مقایسه = pd.DataFrame(تصویر_مقایسه.get("results", []))
     except Exception as خطای_خواندن:
         st.error("خواندن اطلاعات صندوق‌ها با مشکل روبه‌رو شد: " + str(خطای_خواندن))
@@ -687,7 +690,9 @@ if st.session_state.get("شروع_تحلیل", False):
                 from pathlib import Path
                 فایل_تصویر = Path(مسیر_تصویر_روزانه)
                 if فایل_تصویر.exists():
-                    تصویر = json.loads(فایل_تصویر.read_text(encoding="utf-8"))
+                    تصویر = validate_snapshot_payload(
+                        json.loads(فایل_تصویر.read_text(encoding="utf-8"))
+                    )
                     نتیجه_کامل = pd.DataFrame(تصویر["results"])
                     if نتیجه_کامل.empty:
                         raise RuntimeError("فایل آخرین به‌روزرسانی خالی است.")
@@ -750,7 +755,7 @@ if st.session_state.get("شروع_تحلیل", False):
                     st.info("هنوز نسخه روزانه‌ای از داده‌ها ساخته نشده است؛ تحلیل مستقیم از منابع داده انجام می‌شود.")
                     st.session_state["آخرین_به_روزرسانی"] = "تحلیل مستقیم"
                     with st.spinner("در حال دریافت داده‌ها و تحلیل صندوق‌ها..."):
-                        همه_صندوق_ها = دریافت_فهرست_ذخیره_شده()
+                        همه_صندوق_ها = validate_fund_metadata(دریافت_فهرست_ذخیره_شده())
                         # صندوق‌های سهامی و درآمد ثابت با دسته‌بندی دقیق جدا می‌شوند.
                         صندوق_های_واجد_شرایط = انتخاب_صندوق_ها(همه_صندوق_ها)
                         صندوق_های_انتخابی = صندوق_های_واجد_شرایط.copy()
@@ -767,6 +772,10 @@ if st.session_state.get("شروع_تحلیل", False):
         
                         nav = دریافت_nav_ذخیره_شده(
                             tuple(صندوق_های_انتخابی["scheme_code"].astype(str))
+                        )
+                        nav, گزارش_کیفیت_NAV = validate_nav_data(
+                            nav,
+                            expected_codes=صندوق_های_انتخابی["scheme_code"].astype(str).tolist(),
                         )
                         تعداد_دارای_nav = int(nav["scheme_code"].nunique())
                         شاخص_ها = محاسبه_شاخص_ها(nav)
