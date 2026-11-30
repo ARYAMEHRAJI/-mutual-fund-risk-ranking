@@ -387,6 +387,16 @@ def validate_snapshot_payload(payload, max_staleness_days=MAX_NAV_STALENESS_DAYS
     if invalid_groups or results["fund_group"].isna().any():
         raise ValueError("گروه‌بندی ناشناخته یا خالی در نتایج وجود دارد.")
 
+    if "nav_as_of" in results:
+        nav_dates = pd.to_datetime(results["nav_as_of"], errors="coerce")
+        if nav_dates.isna().any() or (nav_dates.dt.normalize() > as_of.normalize()).any():
+            raise ValueError("تاریخ آخرین NAV هر صندوق معتبر نیست.")
+        if "nav_lag_days" in results:
+            lag = pd.to_numeric(results["nav_lag_days"], errors="coerce")
+            expected_lag = (as_of.normalize() - nav_dates.dt.normalize()).dt.days
+            if lag.isna().any() or (lag < 0).any() or (lag != expected_lag).any():
+                raise ValueError("فاصله تاریخ NAV تا تاریخ مرجع محاسبات معتبر نیست.")
+
     numeric_columns = [
         "return_1w", "return_1m", "return_3m", "return_6m", "return_1y",
         "return_3y", "volatility", "max_drawdown", "sharpe", "sortino",
