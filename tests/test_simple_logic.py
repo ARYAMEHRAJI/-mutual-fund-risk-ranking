@@ -193,6 +193,20 @@ class TestFundRanking(unittest.TestCase):
         )
 
 
+    def test_final_fallback_never_selects_more_than_two_from_one_group(self):
+        data = pd.DataFrame({
+            "scheme_code": ["1", "2", "3", "4", "5", "6"],
+            "fund_group": ["A", "A", "A", "B", "C", "D"],
+            "Growth_score": [99, 98, 97, 96, 95, 94],
+        })
+        selected = انتخاب_صندوق_های_متنوع(
+            data, "Growth_score", تعداد=5,
+            حداکثر_از_هر_گروه=1, پروفایل="Growth"
+        )
+        self.assertEqual(len(selected), 5)
+        self.assertLessEqual(selected["fund_group"].value_counts().max(), 2)
+
+
 class TestFundData(unittest.TestCase):
     def test_category_matching_is_exact(self):
         self.assertEqual(
