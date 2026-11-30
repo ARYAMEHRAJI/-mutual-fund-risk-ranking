@@ -1,5 +1,7 @@
 # به‌روزرسانی خودکار روزانه داده‌های صندوق‌ها
 import json
+import os
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -8,17 +10,23 @@ import pandas as pd
 from simple_data import دریافت_صندوق_ها, انتخاب_صندوق_ها, دریافت_nav, دریافت_دارایی_تحت_مدیریت
 from simple_metrics import محاسبه_شاخص_ها, دریافت_آلفا_بتا_از_سرویس
 from simple_ranking import رتبه_بندی, انتخاب_صندوق_های_متنوع
+from simple_validation import validate_fund_metadata, validate_nav_data, validate_snapshot_payload
 
 
 def main():
     print("دریافت فهرست صندوق‌ها...")
-    همه_صندوق_ها = دریافت_صندوق_ها()
+    همه_صندوق_ها = validate_fund_metadata(دریافت_صندوق_ها())
     واجد_شرایط = انتخاب_صندوق_ها(همه_صندوق_ها)
     if واجد_شرایط.empty:
         raise RuntimeError("هیچ صندوق واجد شرایطی پیدا نشد.")
 
     print(f"دریافت NAV برای {len(واجد_شرایط)} صندوق...")
     nav = دریافت_nav(واجد_شرایط["scheme_code"].astype(str).tolist())
+    nav, گزارش_کیفیت_NAV = validate_nav_data(
+        nav,
+        expected_codes=واجد_شرایط["scheme_code"].astype(str).tolist(),
+    )
+    print("گزارش کنترل کیفیت NAV:", json.dumps(گزارش_کیفیت_NAV, ensure_ascii=False))
     شاخص_ها = محاسبه_شاخص_ها(nav)
     if شاخص_ها.empty:
         raise RuntimeError("شاخص معتبری از NAV دریافت نشد.")
@@ -123,13 +131,20 @@ def main():
         "aum_available": int(نتیجه["aum_cr"].notna().sum()) if "aum_cr" in نتیجه.columns else 0,
         "aum_as_of": str(نتیجه["aum_as_of"].dropna().max()) if "aum_as_of" in نتیجه.columns and not نتیجه["aum_as_of"].dropna().empty else "نامشخص",
         "group_counts": {str(k): int(v) for k, v in آمار_گروه.items()},
+        "nav_quality": گزارش_کیفیت_NAV,
         "results": json.loads(نتیجه.to_json(orient="records", force_ascii=False, date_format="iso"))
     }
 
+    # فایل قبلی فقط پس از اعتبارسنجی کامل جایگزین می‌شود؛ اجرای ناقص snapshot سالم را خراب نمی‌کند.
+    validate_snapshot_payload(خروجی)
     مسیر = Path("data/latest_snapshot.json")
     مسیر.parent.mkdir(parents=True, exist_ok=True)
-    مسیر.write_text(json.dumps(خروجی, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Snapshot saved: {مسیر}; metrics date: {تاریخ_شاخص}; rows: {len(نتیجه)}")
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=مسیر.parent, delete=False) as فایل_موقت:
+        json.dump(خروجی, فایل_موقت, ensure_ascii=False, indent=2, allow_nan=False)
+        فایل_موقت.write("\\n")
+        مسیر_موقت = فایل_موقت.name
+    os.replace(مسیر_موقت, مسیر)
+    print(f"Snapshot validated and saved: {مسیر}; metrics date: {تاریخ_شاخص}; rows: {len(نتیجه)}")
 
 
 if __name__ == "__main__":
