@@ -1,0 +1,44 @@
+name: Historical walk-forward backtest
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: دریافت کدهای پروژه
+        uses: actions/checkout@v4
+        with:
+          ref: group-relative-ranking
+
+      - name: آماده‌سازی پایتون
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: نصب کتابخانه‌ها
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-simple.txt pytest
+
+      - name: بررسی ساختار و آزمون جلوگیری از نشت اطلاعات
+        run: |
+          python -m py_compile backtest_validation.py simple_data.py simple_metrics.py simple_ranking.py
+          pytest -q tests/test_backtest_validation.py
+
+      - name: اجرای بازآزمایی تاریخی
+        run: python backtest_validation.py
+
+      - name: ذخیره گزارش بازآزمایی
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutual-fund-historical-backtest
+          path: |
+            reports/backtest_summary.json
+            reports/backtest_group_detail.csv
+          retention-days: 30

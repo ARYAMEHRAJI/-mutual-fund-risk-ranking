@@ -22,8 +22,9 @@ jobs:
           pip install -r requirements-simple.txt
       - name: بررسی ساختار کدها
         run: |
-          python -m py_compile simple_app.py simple_data.py simple_validation.py simple_metrics.py simple_ranking.py simple_database.py daily_update.py
+          python -m py_compile simple_app.py simple_data.py simple_validation.py simple_metrics.py simple_ranking.py simple_database.py daily_update.py backtest_validation.py
       - name: اجرای آزمون‌های نسخه ساده
         run: |
           python -m unittest discover -s tests -p "test_data_validation.py" -v
           python -m unittest discover -s tests -p "test_simple_logic.py" -v
+          python -m unittest discover -s tests -p "test_backtest_validation.py" -v
