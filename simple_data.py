@@ -225,6 +225,44 @@ def انتخاب_صندوق_ها(صندوق_ها):
     return نتیجه.reset_index(drop=True)
 
 
+def دریافت_nav_رسمی_amfi(کد_صندوق_ها):
+    """دریافت آخرین NAV رسمی از فایل روزانه AMFI برای تطبیق مستقل."""
+    آدرس = "https://portal.amfiindia.com/spages/NAVAll.txt"
+    پاسخ = requests.get(آدرس, timeout=60)
+    پاسخ.raise_for_status()
+
+    کدهای_مجاز = {
+        str(کد).strip().removesuffix(".0") for کد in کد_صندوق_ها
+    }
+    ردیف_ها = []
+
+    for خط in پاسخ.text.splitlines():
+        بخش_ها = خط.strip().split(";")
+        if len(بخش_ها) < 8:
+            continue
+
+        کد = بخش_ها[0].strip()
+        if کد not in کدهای_مجاز:
+            continue
+
+        ردیف_ها.append({
+            "scheme_code": کد,
+            "scheme_name": بخش_ها[3].strip(),
+            "date": بخش_ها[7].strip(),
+            "nav": بخش_ها[6].strip(),
+        })
+
+    جدول = pd.DataFrame(ردیف_ها)
+    if جدول.empty:
+        raise ValueError("هیچ‌یک از کدهای مورد بررسی در فایل رسمی AMFI پیدا نشد.")
+
+    جدول["date"] = pd.to_datetime(
+        جدول["date"], format="%d-%b-%Y", errors="coerce"
+    )
+    جدول["nav"] = pd.to_numeric(جدول["nav"], errors="coerce")
+    return جدول
+
+
 def دریافت_nav(کد_صندوق_ها):
     همه_اطلاعات = []
     اندازه_دسته = 50  # منبع تا ۵۰ صندوق را در هر درخواست می‌پذیرد.
