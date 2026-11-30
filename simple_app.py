@@ -736,6 +736,8 @@ if st.session_state.get("شروع_تحلیل", False):
                     except Exception as خطای_پایگاه:
                         st.session_state["خطای_پایگاه"] = str(خطای_پایگاه)
                     st.session_state["آخرین_به_روزرسانی"] = تصویر.get("updated_at_utc", "نامشخص")
+                    st.session_state["گزارش_کیفیت_NAV"] = تصویر.get("nav_quality", {})
+                    st.session_state["گزارش_کیفیت_AUM"] = تصویر.get("aum_quality", {})
                     st.session_state["نتیجه_صندوق"] = نتیجه
                     st.session_state["خطاهای_آلفا_بتا"] = خطاهای_آلفا_بتا
                     st.session_state["منابع_شاخص"] = منابع_شاخص
@@ -754,6 +756,8 @@ if st.session_state.get("شروع_تحلیل", False):
                 else:
                     st.info("هنوز نسخه روزانه‌ای از داده‌ها ساخته نشده است؛ تحلیل مستقیم از منابع داده انجام می‌شود.")
                     st.session_state["آخرین_به_روزرسانی"] = "تحلیل مستقیم"
+                    st.session_state["گزارش_کیفیت_NAV"] = گزارش_کیفیت_NAV
+                    st.session_state["گزارش_کیفیت_AUM"] = گزارش_کیفیت_AUM
                     with st.spinner("در حال دریافت داده‌ها و تحلیل صندوق‌ها..."):
                         همه_صندوق_ها = validate_fund_metadata(دریافت_فهرست_ذخیره_شده())
                         # صندوق‌های سهامی و درآمد ثابت با دسته‌بندی دقیق جدا می‌شوند.
@@ -937,6 +941,14 @@ if st.session_state.get("نمایش_نتیجه", False):
     آمار_۹.metric("واجد شرایط ولی تحلیل‌نشده", st.session_state.get("تعداد_تحلیل_نشده", "—"))
     st.caption("شناسایی ETF بر اساس نام رسمی طرح AMFI انجام می‌شود؛ صندوق‌های ETF Fund of Fund خودشان ETF نیستند. صندوق غیر ETF همچنان قابل خرید و ابطال از مسیر صندوق یا پلتفرم سرمایه‌گذاری است، اما ETF محسوب نمی‌شود و مانند سهم در بورس معامله نمی‌شود.")
     st.caption("آخرین به‌روزرسانی خودکار داده‌ها: " + str(st.session_state.get("آخرین_به_روزرسانی", "در دسترس نیست")))
+    with st.expander("گزارش کنترل کیفیت داده‌ها"):
+        گزارش_NAV = st.session_state.get("گزارش_کیفیت_NAV", {})
+        گزارش_AUM = st.session_state.get("گزارش_کیفیت_AUM", {})
+        st.write("تعداد ردیف‌های معتبر NAV:", گزارش_NAV.get("valid_rows", "—"))
+        st.write("ردیف‌های نامعتبر یا آینده حذف‌شده:", int(گزارش_NAV.get("invalid_rows_removed", 0)) + int(گزارش_NAV.get("future_rows_removed", 0)))
+        st.write("صندوق‌های دارای جهش مشکوک و کنارگذاشته‌شده:", len(گزارش_NAV.get("suspicious_jump_scheme_codes", [])))
+        st.write("صندوق‌های دارای NAV قدیمی و کنارگذاشته‌شده:", len(گزارش_NAV.get("stale_scheme_codes", [])))
+        st.write("صندوق‌های دارای AUM معتبر:", گزارش_AUM.get("valid_aum_funds", "—"))
     تاریخ_گزارش_AUM = (
         نتیجه["aum_as_of"].dropna().max()
         if "aum_as_of" in نتیجه.columns and not نتیجه["aum_as_of"].dropna().empty
