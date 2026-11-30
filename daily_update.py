@@ -10,7 +10,7 @@ import pandas as pd
 from simple_data import دریافت_صندوق_ها, انتخاب_صندوق_ها, دریافت_nav, دریافت_دارایی_تحت_مدیریت
 from simple_metrics import محاسبه_شاخص_ها, دریافت_آلفا_بتا_از_سرویس
 from simple_ranking import رتبه_بندی, انتخاب_صندوق_های_متنوع
-from simple_validation import validate_fund_metadata, validate_nav_data, validate_snapshot_payload
+from simple_validation import validate_fund_metadata, validate_nav_data, validate_aum_data, validate_snapshot_payload
 
 
 def main():
@@ -41,9 +41,14 @@ def main():
         دارایی_تحت_مدیریت = دریافت_دارایی_تحت_مدیریت(
             واجد_شرایط["scheme_code"].astype(str).tolist()
         )
+        دارایی_تحت_مدیریت, گزارش_کیفیت_AUM = validate_aum_data(
+            دارایی_تحت_مدیریت,
+            expected_codes=واجد_شرایط["scheme_code"].astype(str).tolist(),
+        )
     except Exception as خطای_دارایی:
         print("هشدار: دریافت AUM ناموفق بود؛ رتبه‌بندی بدون این معیار انجام می‌شود: " + str(خطای_دارایی))
         دارایی_تحت_مدیریت = pd.DataFrame(columns=["scheme_code", "aum_cr", "aum_as_of"])
+        گزارش_کیفیت_AUM = {"valid_aum_funds": 0, "error": str(خطای_دارایی)}
     شاخص_ها = شاخص_ها.merge(دارایی_تحت_مدیریت, on="scheme_code", how="left")
 
     # ابتدا رتبه‌بندی همه صندوق‌ها را انجام می‌دهیم.
@@ -132,6 +137,7 @@ def main():
         "aum_as_of": str(نتیجه["aum_as_of"].dropna().max()) if "aum_as_of" in نتیجه.columns and not نتیجه["aum_as_of"].dropna().empty else "نامشخص",
         "group_counts": {str(k): int(v) for k, v in آمار_گروه.items()},
         "nav_quality": گزارش_کیفیت_NAV,
+        "aum_quality": گزارش_کیفیت_AUM,
         "results": json.loads(نتیجه.to_json(orient="records", force_ascii=False, date_format="iso"))
     }
 
