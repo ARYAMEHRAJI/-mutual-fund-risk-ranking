@@ -10,7 +10,7 @@ from simple_data import دریافت_صندوق_ها, انتخاب_صندوق_ه
 from simple_metrics import محاسبه_شاخص_ها, دریافت_آلفا_بتا_از_سرویس
 from simple_ranking import رتبه_بندی, انتخاب_صندوق_های_متنوع, محاسبه_وزن_سبد
 from simple_database import ذخیره_نتایج, آمار_پایگاه_داده
-from simple_validation import validate_fund_metadata, validate_nav_data, validate_snapshot_payload
+from simple_validation import validate_fund_metadata, validate_nav_data, validate_aum_data, validate_snapshot_payload
 
 
 st.set_page_config(
@@ -810,9 +810,14 @@ if st.session_state.get("شروع_تحلیل", False):
                             جدول_دارایی = دریافت_دارایی_تحت_مدیریت(
                                 صندوق_های_انتخابی["scheme_code"].astype(str).tolist()
                             )
+                            جدول_دارایی, گزارش_کیفیت_AUM = validate_aum_data(
+                                جدول_دارایی,
+                                expected_codes=صندوق_های_انتخابی["scheme_code"].astype(str).tolist(),
+                            )
                         except Exception as خطای_دارایی:
                             st.warning("اطلاعات دارایی تحت مدیریت موقتاً دریافت نشد: " + str(خطای_دارایی))
                             جدول_دارایی = pd.DataFrame(columns=["scheme_code", "aum_cr", "aum_as_of"])
+                            گزارش_کیفیت_AUM = {"valid_aum_funds": 0, "error": str(خطای_دارایی)}
                         شاخص_ها = شاخص_ها.merge(جدول_دارایی, on="scheme_code", how="left")
 
                         تعداد_تحلیل_شده = int(شاخص_ها["scheme_code"].nunique())
