@@ -34,7 +34,7 @@ jobs:
       - name: بررسی ساختار و آزمون جلوگیری از نشت اطلاعات
         run: |
           python -m py_compile backtest_validation.py simple_data.py simple_metrics.py simple_ranking.py
-          pytest -q tests/test_backtest_validation.py
+          python -m unittest discover -s tests -p "test_backtest_validation.py" -v
 
       - name: اجرای بازآزمایی تاریخی
         run: python backtest_validation.py
