@@ -43,7 +43,10 @@ def forward_return(dates, values, as_of, months, max_gap_days=7):
         return np.nan
 
     path = np.asarray(values[start_index:end_index + 1], dtype=float)
-    if len(path) < 2 or np.any(~np.isfinite(path)) or np.any(path <= 0):
+    date_path = np.asarray(dates[start_index:end_index + 1])
+    if len(path) < 2 or np.any(np.diff(date_path) <= np.timedelta64(0, "ns")):
+        return np.nan
+    if np.any(~np.isfinite(path)) or np.any(path <= 0):
         return np.nan
 
     daily_changes = path[1:] / path[:-1] - 1
@@ -266,7 +269,8 @@ def main():
         if str(code) in group_map
     }
     latest_nav_date = pd.Timestamp(nav["date"].max())
-    last_rebalance = (latest_nav_date - pd.DateOffset(months=12) + pd.Timedelta(days=7)).to_period("M").to_timestamp("M")
+    latest_safe_rebalance = latest_nav_date - pd.DateOffset(months=12) + pd.Timedelta(days=7)
+    last_rebalance = latest_safe_rebalance.to_period("M").to_timestamp(how="start") - pd.Timedelta(days=1)
     first_rebalance = last_rebalance - pd.DateOffset(months=34)
     rebalance_dates = pd.date_range(start=first_rebalance, end=last_rebalance, freq="ME")
 
