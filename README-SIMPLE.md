@@ -5,7 +5,7 @@
 ## اجرا
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-simple.txt
 streamlit run simple_app.py
 ```
 
