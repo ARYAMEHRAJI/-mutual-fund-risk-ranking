@@ -309,6 +309,28 @@ def validate_nav_data(nav, expected_codes=None, as_of_date=None,
 
 
 
+def دلیل_تحلیل_نشدن(کد, گزارش_NAV, کدهای_NAV_معتبر):
+    """علت واقعی خارج ماندن یک صندوق از تحلیل را از گزارش کنترل کیفیت مشخص می‌کند."""
+    کد = normalize_scheme_code(کد)
+    کدهای_NAV_معتبر = {normalize_scheme_code(x) for x in کدهای_NAV_معتبر}
+
+    مشکوک = set(گزارش_NAV.get("suspicious_jump_scheme_codes", []))
+    متناقض = set(گزارش_NAV.get("conflicting_duplicate_scheme_codes", []))
+    قدیمی = set(گزارش_NAV.get("stale_scheme_codes", []))
+
+    if کد in مشکوک:
+        return گزارش_NAV.get("suspicious_jump_reasons", {}).get(
+            کد, "جهش غیرعادی در NAV؛ نیازمند بررسی منبع"
+        )
+    if کد in متناقض:
+        return "برای یک تاریخ NAV متناقض دریافت شده و صندوق قرنطینه شده است."
+    if کد in قدیمی:
+        return "آخرین NAV صندوق بیش از حد قدیمی است."
+    if کد not in کدهای_NAV_معتبر:
+        return "NAV معتبر برای این صندوق دریافت نشده یا داده آن در کنترل کیفیت کنار گذاشته شده است."
+    return "تاریخچه سه‌ساله یا تعداد نقاط NAV برای محاسبه شاخص‌های لازم کافی نیست."
+
+
 def validate_aum_data(aum, expected_codes=None, as_of_date=None,
                       max_staleness_days=MAX_NAV_STALENESS_DAYS):
     """Keep only positive, finite, fresh AUM observations with unambiguous IDs."""
