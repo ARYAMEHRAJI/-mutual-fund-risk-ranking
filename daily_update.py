@@ -16,6 +16,7 @@ from simple_validation import (
     validate_nav_data,
     validate_aum_data,
     validate_snapshot_payload,
+    دلیل_تحلیل_نشدن,
 )
 
 
@@ -104,12 +105,15 @@ def main():
     تحلیل_نشده = واجد_شرایط[
         ~واجد_شرایط["scheme_code"].astype(str).isin(کدهای_تحلیل_شده)
     ]
+    کدهای_NAV_معتبر = set(nav["scheme_code"].astype(str))
     فهرست_تحلیل_نشده = [
         {
             "scheme_code": str(ردیف["scheme_code"]),
             "scheme_name": str(ردیف["scheme_name"]),
             "fund_group": str(ردیف["fund_group"]),
-            "reason": "تاریخچه NAV برای محاسبه شاخص‌های سه‌ساله کافی یا به‌روز نیست"
+            "reason": دلیل_تحلیل_نشدن(
+                ردیف["scheme_code"], گزارش_کیفیت_NAV, کدهای_NAV_معتبر
+            )
         }
         for _, ردیف in تحلیل_نشده.iterrows()
     ]
