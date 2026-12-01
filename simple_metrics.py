@@ -128,30 +128,57 @@ def محاسبه_شاخص_ها(اطلاعات_nav):
 
 
 def تبدیل_پاسخ_آلفا_بتا(داده, کد, افق="3Y"):
-    """ساختار پاسخ مستند Charlie API را به ستون‌های داخلی تبدیل می‌کند."""
-    همه_افق_ها = داده.get("metrics") or {}
-    شاخص_ها = (
-        همه_افق_ها.get(افق)
-        or همه_افق_ها.get(str(افق).upper())
-        or همه_افق_ها.get(str(افق).lower())
-        or {}
-    )
-    آلفا = شاخص_ها.get("alpha") if isinstance(شاخص_ها, dict) else None
-    بتا = شاخص_ها.get("beta") if isinstance(شاخص_ها, dict) else None
+    """اطلاعات آلفا و بتا را از پاسخ سرویس جدا می‌کند."""
+    # گاهی نام افق با حروف بزرگ یا کوچک نوشته می‌شود.
+    کلیدهای_افق = [افق, str(افق).upper(), str(افق).lower()]
 
+    همه_افق_ها = داده.get("metrics") or {}
+    شاخص_ها = {}
+
+    for کلید in کلیدهای_افق:
+        شاخص_ها = همه_افق_ها.get(کلید) or {}
+        if شاخص_ها:
+            break
+
+    if isinstance(شاخص_ها, dict):
+        آلفا = شاخص_ها.get("alpha")
+        بتا = شاخص_ها.get("beta")
+    else:
+        آلفا = None
+        بتا = None
+
+    # تعداد نمونه‌ها هم از همان افق خوانده می‌شود.
     شمارش_ها = (داده.get("sample_counts") or {}).get("metrics", {})
-    شمارش_افق = شمارش_ها.get(افق) or شمارش_ها.get(str(افق).upper()) or {}
+    شمارش_افق = {}
+
+    for کلید in کلیدهای_افق:
+        شمارش_افق = شمارش_ها.get(کلید) or {}
+        if شمارش_افق:
+            break
 
     خطاها = []
+
     if آلفا is None:
         خطاها.append("آلفا در پاسخ افق " + str(افق) + " موجود نیست")
+
     if بتا is None:
         خطاها.append("بتا در پاسخ افق " + str(افق) + " موجود نیست")
 
+    # آلفا در سرویس به درصد است؛ اینجا به عدد اعشاری تبدیل می‌شود.
+    if آلفا is not None:
+        آلفا = float(آلفا) / 100
+    else:
+        آلفا = np.nan
+
+    if بتا is not None:
+        بتا = float(بتا)
+    else:
+        بتا = np.nan
+
     return {
         "scheme_code": str(کد).strip().removesuffix(".0"),
-        "alpha": float(آلفا) / 100 if آلفا is not None else np.nan,
-        "beta": float(بتا) if بتا is not None else np.nan,
+        "alpha": آلفا,
+        "beta": بتا,
         "alpha_beta_sample_count": شمارش_افق.get("alpha"),
         "alpha_beta_benchmark": داده.get("benchmark", ""),
         "alpha_beta_as_of": داده.get("data_as_of", ""),
