@@ -80,6 +80,33 @@ class TestFundRanking(unittest.TestCase):
             تعدیل_نوع_دارایی("Debt - Corporate Bond", "Conservative")
         )
 
+    def test_conservative_profile_excludes_credit_risk_funds(self):
+        data = pd.DataFrame([
+            {"scheme_code": "1", "scheme_name": "Credit Risk Fund",
+             "fund_group": "Debt - Credit Risk", "score": 100},
+            {"scheme_code": "2", "scheme_name": "Corporate Bond Fund",
+             "fund_group": "Debt - Corporate Bond", "score": 90},
+            {"scheme_code": "3", "scheme_name": "Liquid Fund",
+             "fund_group": "Debt - Liquid", "score": 80},
+            {"scheme_code": "4", "scheme_name": "Balanced Hybrid Fund",
+             "fund_group": "Hybrid - Balanced", "score": 70},
+            {"scheme_code": "5", "scheme_name": "Dynamic Allocation Fund",
+             "fund_group": "Hybrid - Dynamic Allocation", "score": 60},
+            {"scheme_code": "6", "scheme_name": "Large Cap Fund",
+             "fund_group": "Equity - Large Cap", "score": 50},
+            {"scheme_code": "7", "scheme_name": "Gold ETF",
+             "fund_group": "Other - Gold", "score": 40},
+        ])
+        conservative = انتخاب_صندوق_های_متنوع(
+            data, "score", تعداد=5, پروفایل="Conservative"
+        )
+        moderate = انتخاب_صندوق_های_متنوع(
+            data, "score", تعداد=5, پروفایل="Moderate"
+        )
+        self.assertEqual(len(conservative), 5)
+        self.assertNotIn("1", conservative["scheme_code"].tolist())
+        self.assertIn("1", moderate["scheme_code"].tolist())
+
     def test_alpha_beta_cache_only_requests_missing_funds(self):
         now = pd.Timestamp("2026-12-01T12:00:00Z")
         previous = {
