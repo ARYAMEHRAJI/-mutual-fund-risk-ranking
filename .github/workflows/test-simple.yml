@@ -27,6 +27,10 @@ jobs:
       - name: بررسی ساختار کدها
         run: |
           python -m py_compile simple_app.py simple_data.py simple_validation.py simple_metrics.py simple_ranking.py simple_database.py daily_update.py backtest_validation.py
+      - name: بررسی ورود و اجرای اولیه داشبورد
+        run: |
+          python -c "import simple_data, simple_metrics, simple_ranking, simple_database, simple_app"
+          python -c "from streamlit.testing.v1 import AppTest; app = AppTest.from_file('simple_app.py').run(); assert len(app.exception) == 0, app.exception"
       - name: اجرای آزمون‌های نسخه ساده
         run: |
           python -m unittest discover -s tests -p "test_data_validation.py" -v
