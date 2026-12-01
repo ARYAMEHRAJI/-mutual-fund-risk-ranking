@@ -1,4 +1,4 @@
-name: آزمون‌های نسخه ساده صندوق‌یار
+name: آزمون‌های کامل پروژه صندوق‌یار
 
 on:
   pull_request:
@@ -9,30 +9,35 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: دریافت کدها
         uses: actions/checkout@v4
+
       - name: نصب پایتون
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: نصب کتابخانه‌ها
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      - name: نصب همه کتابخانه‌های پروژه
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-simple.txt
-      - name: بررسی کدهای اضافه و متغیرهای بدون استفاده
+          pip install -r requirements.txt
+
+      - name: بررسی کدهای بدون استفاده
         run: |
           pip install ruff
           ruff check --select F401,F841 .
-      - name: بررسی ساختار کدها
-        run: |
-          python -m py_compile simple_app.py simple_data.py simple_validation.py simple_metrics.py simple_ranking.py simple_database.py daily_update.py backtest_validation.py
-      - name: بررسی ورود و اجرای اولیه داشبورد
+
+      - name: بررسی ساختار همه فایل‌های پایتون
+        run: python -m compileall -q .
+
+      - name: بررسی ورود و اجرای اولیه داشبورد ساده
         run: |
           python -c "import simple_data, simple_metrics, simple_ranking, simple_database, simple_app"
           python -c "from streamlit.testing.v1 import AppTest; app = AppTest.from_file('simple_app.py').run(); assert len(app.exception) == 0, app.exception"
-      - name: اجرای آزمون‌های نسخه ساده
-        run: |
-          python -m unittest discover -s tests -p "test_data_validation.py" -v
-          python -m unittest discover -s tests -p "test_simple_logic.py" -v
-          python -m unittest discover -s tests -p "test_backtest_validation.py" -v
+
+      - name: اجرای همه آزمون‌های پروژه
+        run: python -m pytest -q
