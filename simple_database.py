@@ -4,6 +4,8 @@ import sqlite3
 from contextlib import contextmanager
 import pandas as pd
 
+from simple_validation import normalize_scheme_code
+
 مسیر_پایگاه = "funds_database.db"
 
 
@@ -105,7 +107,7 @@ def ذخیره_نتایج(جدول):
 
     with اتصال() as پایگاه:
         for _, ردیف in جدول.iterrows():
-            کد = str(ردیف["scheme_code"]).strip().removesuffix(".0")
+            کد = normalize_scheme_code(ردیف["scheme_code"])
             نام = str(ردیف.get("scheme_name", "نامشخص"))
             گروه = str(ردیف.get("fund_group", "نامشخص"))
 
