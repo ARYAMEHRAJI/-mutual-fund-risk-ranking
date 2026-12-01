@@ -103,6 +103,7 @@ class TestFundRanking(unittest.TestCase):
         self.assertAlmostEqual(result.loc[0, "alpha"], 0.12)
         self.assertAlmostEqual(result.loc[0, "beta"], 0.85)
         self.assertEqual(refreshed_at, now.isoformat())
+        self.assertNotIn("metrics_as_of", result.columns)
 
     def test_stale_alpha_beta_cache_refreshes_all_funds(self):
         now = pd.Timestamp("2026-12-01T12:00:00Z")
