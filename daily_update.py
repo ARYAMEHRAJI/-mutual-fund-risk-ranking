@@ -9,7 +9,7 @@ import pandas as pd
 
 from simple_data import دریافت_صندوق_ها, انتخاب_صندوق_ها, دریافت_nav, دریافت_دارایی_تحت_مدیریت
 from simple_metrics import محاسبه_شاخص_ها, دریافت_آلفا_بتا_از_سرویس
-from simple_ranking import رتبه_بندی, انتخاب_صندوق_های_متنوع
+from simple_ranking import رتبه_بندی
 from simple_validation import validate_fund_metadata, validate_nav_data, validate_aum_data, validate_snapshot_payload
 
 
