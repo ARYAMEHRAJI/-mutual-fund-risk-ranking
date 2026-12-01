@@ -73,20 +73,28 @@ def دریافت_آلفا_بتا_با_حافظه(کدهای_صندوق, تصوی
 
     for کد in کدهای_صندوق:
         قبلی_این_صندوق = قبلی.get(کد, {})
-        ردیف = قبلی_این_صندوق.copy() if حافظه_تازه and کد in کدهای_معتبر_قبلی else جدید.get(کد, {}).copy()
-        ردیف["scheme_code"] = کد
+        از_حافظه = حافظه_تازه and کد in کدهای_معتبر_قبلی
+        منبع = قبلی_این_صندوق if از_حافظه else جدید.get(کد, {})
+        ردیف = {"scheme_code": کد}
+        مقدار_قدیمی_استفاده_شد = False
 
         for ستون in ستون_ها:
-            مقدار = ردیف.get(ستون)
+            مقدار = منبع.get(ستون)
             خالی = مقدار is None or pd.isna(مقدار) or str(مقدار).strip() == ""
             if خالی and ستون in قبلی_این_صندوق:
                 مقدار_قبلی = قبلی_این_صندوق[ستون]
                 if مقدار_قبلی is not None and not pd.isna(مقدار_قبلی) and str(مقدار_قبلی).strip() != "":
-                    ردیف[ستون] = مقدار_قبلی
+                    مقدار = مقدار_قبلی
+                    if ستون in ["alpha", "beta"] and not از_حافظه:
+                        مقدار_قدیمی_استفاده_شد = True
+            ردیف[ستون] = مقدار
 
-        if pd.notna(ردیف.get("alpha")) and pd.notna(ردیف.get("beta")):
-            ردیف["alpha_beta_error"] = ""
-        elif "alpha_beta_error" not in ردیف:
+        if pd.notna(ردیف["alpha"]) and pd.notna(ردیف["beta"]):
+            if مقدار_قدیمی_استفاده_شد and not ردیف["alpha_beta_error"]:
+                ردیف["alpha_beta_error"] = "به‌دلیل نبود داده تازه، مقدار قبلی حفظ شد."
+            elif not مقدار_قدیمی_استفاده_شد:
+                ردیف["alpha_beta_error"] = ""
+        elif not ردیف["alpha_beta_error"]:
             ردیف["alpha_beta_error"] = "داده آلفا یا بتا در دسترس نیست"
 
         خروجی.append(ردیف)
