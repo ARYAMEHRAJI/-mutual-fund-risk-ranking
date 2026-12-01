@@ -5,7 +5,7 @@ import numpy as np
 import time
 import pandas as pd
 from concurrent.futures import ThreadPoolExecutor
-from threading import Lock
+from threading import Lock, local
 
 
 def بازدهی_در_بازه(جدول, تعداد_روز, تاریخ_پایان_مشترک, حداکثر_فاصله):
@@ -191,9 +191,17 @@ def تبدیل_پاسخ_آلفا_بتا(داده, کد, افق="3Y"):
 
 
 # سرویس حداکثر ۵۰ درخواست در هر ۱۰ ثانیه می‌پذیرد.
-# ما کمی آهسته‌تر، یعنی ۴ درخواست در ثانیه، درخواست می‌فرستیم.
+# با فاصله ۰٫۲۲ ثانیه، حدود ۴٫۵ درخواست در ثانیه می‌فرستیم؛ کمتر از سقف سرویس.
 قفل_درخواست = Lock()
 زمان_درخواست_بعدی = 0.0
+نشست_محلی = local()
+
+
+def گرفتن_نشست():
+    # هر کارگر یک اتصال پایدار دارد تا برای هر صندوق اتصال تازه نسازد.
+    if not hasattr(نشست_محلی, "نشست"):
+        نشست_محلی.نشست = requests.Session()
+    return نشست_محلی.نشست
 
 
 def رعایت_محدودیت_درخواست():
@@ -204,7 +212,7 @@ def رعایت_محدودیت_درخواست():
         صبر = max(0, زمان_درخواست_بعدی - اکنون)
         if صبر:
             time.sleep(صبر)
-        زمان_درخواست_بعدی = time.monotonic() + 0.25
+        زمان_درخواست_بعدی = time.monotonic() + 0.22
 
 
 def دریافت_آلفا_بتا_از_سرویس(کد_صندوق_ها, افق="3Y"):
@@ -217,7 +225,7 @@ def دریافت_آلفا_بتا_از_سرویس(کد_صندوق_ها, افق="3
         for تلاش in range(2):
             try:
                 رعایت_محدودیت_درخواست()
-                پاسخ = requests.get(
+                پاسخ = گرفتن_نشست().get(
                     آدرس_پایه + کد,
                     headers={"Accept": "application/json", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", "Referer": "https://api.charliealpha.in/", "Origin": "https://api.charliealpha.in"},
                     timeout=12
