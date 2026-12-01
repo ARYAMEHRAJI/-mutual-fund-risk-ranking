@@ -391,7 +391,7 @@ class TestDatabase(unittest.TestCase):
             try:
                 rows = pd.DataFrame([
                     {
-                        "scheme_code": "101",
+                        "scheme_code": "101.0",
                         "scheme_name": "Fund A",
                         "fund_group": "Debt - Liquid",
                         "metrics_as_of": "2026-11-27",
@@ -412,6 +412,12 @@ class TestDatabase(unittest.TestCase):
                 simple_database.ذخیره_نتایج(rows)
                 stats = simple_database.آمار_پایگاه_داده()
                 self.assertEqual(stats["funds"], 2)
+                with simple_database.اتصال() as database:
+                    code = database.execute(
+                        "SELECT scheme_code FROM funds WHERE scheme_name = ?",
+                        ("Fund A",)
+                    ).fetchone()[0]
+                self.assertEqual(code, "101")
                 self.assertEqual(stats["metrics"], 2)
 
                 simple_database.ذخیره_نتایج(rows.iloc[[0]])
