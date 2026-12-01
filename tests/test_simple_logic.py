@@ -312,7 +312,8 @@ class TestFundData(unittest.TestCase):
         )
 
     def test_zero_risk_keeps_sharpe_and_sortino_empty(self):
-        dates = pd.date_range(end=pd.Timestamp.now(tz="Asia/Kolkata").normalize().tz_localize(None), periods=1100, freq="D")
+        today = pd.Timestamp.now(tz="Asia/Kolkata").normalize().tz_localize(None)
+        dates = pd.date_range(end=today, periods=1100, freq="D")
         data = pd.DataFrame({
             "scheme_code": "901",
             "scheme_name": "Flat Fund",
