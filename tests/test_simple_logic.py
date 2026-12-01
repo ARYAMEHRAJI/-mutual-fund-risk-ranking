@@ -71,6 +71,12 @@ class TestFundRanking(unittest.TestCase):
             تعدیل_نوع_دارایی("Hybrid - Aggressive", "Conservative")
         )
 
+    def test_conservative_profile_penalizes_credit_risk_funds(self):
+        self.assertLess(
+            تعدیل_نوع_دارایی("Debt - Credit Risk", "Conservative"),
+            تعدیل_نوع_دارایی("Debt - Corporate Bond", "Conservative")
+        )
+
     def test_small_group_scores_stay_near_middle(self):
         data = self.make_data().query("fund_group == 'Debt - Liquid'").head(2)
         result = رتبه_بندی(data)
