@@ -386,3 +386,43 @@ def انتخاب_صندوق_های_متنوع(
         تکمیل_انتخاب(False, True, False)
 
     return pd.DataFrame(انتخاب).reset_index(drop=True)
+
+
+def محاسبه_امتیاز_مقایسه(جدول):
+    """امتیاز مقایسه را با درنظرگرفتن جهت درست هر معیار محاسبه می‌کند."""
+    نتیجه = جدول.copy()
+    معیارها = {
+        "return_1y": True,
+        "return_3y": True,
+        "volatility": False,
+        "max_drawdown": True,
+        "sharpe": True,
+        "sortino": True,
+    }
+    امتیازها = []
+
+    for ستون, بیشتر_بهتر in معیارها.items():
+        if ستون not in نتیجه.columns:
+            continue
+        مقدار = pd.to_numeric(نتیجه[ستون], errors="coerce")
+        تعداد = int(مقدار.notna().sum())
+        if تعداد == 0:
+            continue
+        if تعداد == 1:
+            رتبه = pd.Series(50.0, index=نتیجه.index).where(مقدار.notna())
+        else:
+            رتبه = مقدار.rank(
+                pct=True, ascending=بیشتر_بهتر, method="average"
+            ) * 100
+        امتیازها.append(رتبه.rename(ستون))
+
+    if امتیازها:
+        جدول_امتیازها = pd.concat(امتیازها, axis=1)
+        نتیجه["comparison_score"] = جدول_امتیازها.mean(axis=1)
+        نتیجه["comparison_coverage"] = جدول_امتیازها.notna().sum(axis=1)
+        نتیجه.loc[نتیجه["comparison_coverage"] < 3, "comparison_score"] = float("nan")
+    else:
+        نتیجه["comparison_score"] = float("nan")
+        نتیجه["comparison_coverage"] = 0
+
+    return نتیجه
