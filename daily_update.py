@@ -10,7 +10,13 @@ import pandas as pd
 from simple_data import دریافت_صندوق_ها, انتخاب_صندوق_ها, دریافت_nav, دریافت_دارایی_تحت_مدیریت
 from simple_metrics import محاسبه_شاخص_ها, دریافت_آلفا_بتا_از_سرویس
 from simple_ranking import رتبه_بندی
-from simple_validation import validate_fund_metadata, validate_nav_data, validate_aum_data, validate_snapshot_payload
+from simple_validation import (
+    normalize_scheme_code,
+    validate_fund_metadata,
+    validate_nav_data,
+    validate_aum_data,
+    validate_snapshot_payload,
+)
 
 
 def main():
@@ -32,9 +38,9 @@ def main():
     if شاخص_ها.empty:
         raise RuntimeError("شاخص معتبری از NAV دریافت نشد.")
 
-    شاخص_ها["scheme_code"] = شاخص_ها["scheme_code"].astype(str).str.replace(r"\.0$", "", regex=True)
+    شاخص_ها["scheme_code"] = شاخص_ها["scheme_code"].map(normalize_scheme_code)
     گروه_ها = واجد_شرایط[["scheme_code", "fund_group"]].copy()
-    گروه_ها["scheme_code"] = گروه_ها["scheme_code"].astype(str).str.replace(r"\.0$", "", regex=True)
+    گروه_ها["scheme_code"] = گروه_ها["scheme_code"].map(normalize_scheme_code)
     شاخص_ها = شاخص_ها.merge(گروه_ها.drop_duplicates("scheme_code"), on="scheme_code", how="left")
 
     print("دریافت دارایی تحت مدیریت از گزارش روزانه AMFI...")
@@ -63,8 +69,8 @@ def main():
         ] if ستون in واجد_شرایط.columns
     ]
     اطلاعات_طرح = واجد_شرایط[ستون_های_طرح].copy()
-    اطلاعات_طرح["scheme_code"] = اطلاعات_طرح["scheme_code"].astype(str).str.replace(r"\.0$", "", regex=True)
-    نتیجه["scheme_code"] = نتیجه["scheme_code"].astype(str).str.replace(r"\.0$", "", regex=True)
+    اطلاعات_طرح["scheme_code"] = اطلاعات_طرح["scheme_code"].map(normalize_scheme_code)
+    نتیجه["scheme_code"] = نتیجه["scheme_code"].map(normalize_scheme_code)
     نتیجه = نتیجه.merge(اطلاعات_طرح.drop_duplicates("scheme_code"), on="scheme_code", how="left")
 
     # آلفا و بتا را برای همه صندوق‌های تحلیل‌شده می‌گیریم، نه فقط پنج پیشنهاد.
@@ -83,7 +89,7 @@ def main():
     for _, ردیف_خطا in خطاهای_آلفا_بتا.iterrows():
         print("هشدار آلفا/بتا برای", ردیف_خطا["scheme_code"], ":", ردیف_خطا["alpha_beta_error"])
 
-    آلفا_بتا["scheme_code"] = آلفا_بتا["scheme_code"].astype(str).str.replace(r"\.0$", "", regex=True)
+    آلفا_بتا["scheme_code"] = آلفا_بتا["scheme_code"].map(normalize_scheme_code)
     نتیجه = نتیجه.merge(آلفا_بتا, on="scheme_code", how="left")
 
     for ستون in ["alpha", "beta"]:
