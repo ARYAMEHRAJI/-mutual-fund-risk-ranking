@@ -89,12 +89,14 @@ def دریافت_آلفا_بتا_با_حافظه(کدهای_صندوق, تصوی
                         مقدار_قدیمی_استفاده_شد = True
             ردیف[ستون] = مقدار
 
+        خطا = ردیف["alpha_beta_error"]
+        خطا_خالی = خطا is None or pd.isna(خطا) or str(خطا).strip() == ""
         if pd.notna(ردیف["alpha"]) and pd.notna(ردیف["beta"]):
-            if مقدار_قدیمی_استفاده_شد and not ردیف["alpha_beta_error"]:
+            if مقدار_قدیمی_استفاده_شد and خطا_خالی:
                 ردیف["alpha_beta_error"] = "به‌دلیل نبود داده تازه، مقدار قبلی حفظ شد."
             elif not مقدار_قدیمی_استفاده_شد:
                 ردیف["alpha_beta_error"] = ""
-        elif not ردیف["alpha_beta_error"]:
+        elif خطا_خالی:
             ردیف["alpha_beta_error"] = "داده آلفا یا بتا در دسترس نیست"
 
         خروجی.append(ردیف)
