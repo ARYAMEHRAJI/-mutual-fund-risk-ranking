@@ -1,10 +1,13 @@
 # داشبورد فارسی پیشنهاد صندوق بر اساس میزان ریسک پذیری کاربر
 # آلفا و بتا از سرویس Charlie Alpha دریافت می شوند.
 
-import streamlit as st
+import html
+import json
+from pathlib import Path
+
 import pandas as pd
 import plotly.graph_objects as go
-import html
+import streamlit as st
 
 from simple_data import دریافت_صندوق_ها, انتخاب_صندوق_ها, دریافت_nav, دریافت_دارایی_تحت_مدیریت
 from simple_metrics import محاسبه_شاخص_ها, دریافت_آلفا_بتا_از_سرویس
@@ -237,9 +240,6 @@ if صفحه_فعال == "مقایسه صندوق‌ها":
         'امکان مقایسه حداکثر چهار صندوق وجود دارد.</div>',
         unsafe_allow_html=True
     )
-
-    import json
-    from pathlib import Path
 
     مسیر_داده_مقایسه = Path("data/latest_snapshot.json")
     if not مسیر_داده_مقایسه.exists():
@@ -696,8 +696,6 @@ if st.session_state.get("شروع_تحلیل", False):
         try:
             مسیر_تصویر_روزانه = "data/latest_snapshot.json"
             try:
-                import json
-                from pathlib import Path
                 فایل_تصویر = Path(مسیر_تصویر_روزانه)
                 if فایل_تصویر.exists():
                     تصویر = validate_snapshot_payload(
