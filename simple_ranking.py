@@ -23,6 +23,11 @@ def تعدیل_نوع_دارایی(گروه, پروفایل):
     """امتیاز تناسب نوع صندوق؛ یک فرض آموزشی و قابل توضیح است."""
     گروه = str(گروه)
 
+    # ریسک اعتباری با سایر صندوق‌های درآمد ثابت یکسان نیست.
+    # این گروه برای پروفایل محافظه‌کار جریمه بیشتری می‌گیرد.
+    if گروه == "Debt - Credit Risk":
+        return {"Conservative": -8, "Moderate": -3, "Growth": -2, "Aggressive": -2}[پروفایل]
+
     if گروه.startswith("Debt") or گروه == "Other - Debt Index":
         return {"Conservative": 10, "Moderate": 3, "Growth": -5, "Aggressive": -10}[پروفایل]
 
