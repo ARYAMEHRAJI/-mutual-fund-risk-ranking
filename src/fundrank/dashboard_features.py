@@ -1,7 +1,6 @@
 """Small helper functions for optional dashboard features."""
 from io import BytesIO
 
-import numpy as np
 import pandas as pd
 
 
