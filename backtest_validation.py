@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from simple_data import دریافت_صندوق_ها, انتخاب_صندوق_ها, دریافت_nav
-from simple_validation import validate_fund_metadata
+from simple_validation import normalize_scheme_code, validate_fund_metadata
 from simple_ranking import رتبه_بندی, انتخاب_صندوق_های_متنوع, محاسبه_وزن_سبد
 
 
@@ -479,7 +479,7 @@ def main():
 
     print("دریافت تاریخچه NAV...")
     nav = دریافت_nav(codes)
-    nav["scheme_code"] = nav["scheme_code"].astype(str).str.replace(r"\.0$", "", regex=True)
+    nav["scheme_code"] = nav["scheme_code"].map(normalize_scheme_code)
     nav["date"] = pd.to_datetime(nav["date"], errors="coerce")
     nav["nav"] = pd.to_numeric(nav["nav"], errors="coerce")
     nav = nav.dropna(subset=["scheme_code", "date", "nav"])
