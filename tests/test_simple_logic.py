@@ -7,7 +7,7 @@ import pandas as pd
 
 import simple_data
 import simple_database
-from simple_metrics import بازدهی_در_بازه, محاسبه_شاخص_ها
+from simple_metrics import بازدهی_در_بازه, محاسبه_شاخص_ها, تبدیل_پاسخ_آلفا_بتا
 from simple_ranking import رتبه_بندی, تعدیل_نوع_دارایی, انتخاب_صندوق_های_متنوع, محاسبه_وزن_سبد
 
 
@@ -344,6 +344,43 @@ class TestFundData(unittest.TestCase):
             old_data, 5, pd.Timestamp("2026-01-10"), 2
         )
         self.assertTrue(pd.isna(old_value))
+
+
+    def test_alpha_beta_parser_reads_normal_response(self):
+        data = {
+            "metrics": {"3Y": {"alpha": 12.5, "beta": 0.8}},
+            "sample_counts": {"metrics": {"3Y": {"alpha": 36}}},
+            "benchmark": "NIFTY 50",
+            "data_as_of": "2026-11-30"
+        }
+
+        result = تبدیل_پاسخ_آلفا_بتا(data, "123.0")
+
+        self.assertEqual(result["scheme_code"], "123")
+        self.assertAlmostEqual(result["alpha"], 0.125)
+        self.assertAlmostEqual(result["beta"], 0.8)
+        self.assertEqual(result["alpha_beta_sample_count"], 36)
+        self.assertEqual(result["alpha_beta_benchmark"], "NIFTY 50")
+
+    def test_alpha_beta_parser_accepts_uppercase_horizon(self):
+        data = {
+            "metrics": {"3Y": {"alpha": 5, "beta": 1.1}},
+            "sample_counts": {"metrics": {"3Y": {"alpha": 20}}}
+        }
+
+        result = تبدیل_پاسخ_آلفا_بتا(data, "456", "3y")
+
+        self.assertAlmostEqual(result["alpha"], 0.05)
+        self.assertAlmostEqual(result["beta"], 1.1)
+        self.assertEqual(result["alpha_beta_sample_count"], 20)
+
+    def test_alpha_beta_parser_keeps_missing_values_empty(self):
+        result = تبدیل_پاسخ_آلفا_بتا({"metrics": {}}, "789")
+
+        self.assertTrue(pd.isna(result["alpha"]))
+        self.assertTrue(pd.isna(result["beta"]))
+        self.assertIn("آلفا", result["alpha_beta_error"])
+        self.assertIn("بتا", result["alpha_beta_error"])
 
 
 class TestDatabase(unittest.TestCase):
