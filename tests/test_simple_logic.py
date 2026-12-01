@@ -9,6 +9,7 @@ import simple_data
 import simple_database
 from simple_metrics import بازدهی_در_بازه, محاسبه_شاخص_ها, تبدیل_پاسخ_آلفا_بتا
 from simple_ranking import رتبه_بندی, تعدیل_نوع_دارایی, انتخاب_صندوق_های_متنوع, محاسبه_وزن_سبد, محاسبه_امتیاز_مقایسه
+from simple_validation import دلیل_تحلیل_نشدن
 
 
 class TestFundRanking(unittest.TestCase):
@@ -76,6 +77,18 @@ class TestFundRanking(unittest.TestCase):
             تعدیل_نوع_دارایی("Debt - Credit Risk", "Conservative"),
             تعدیل_نوع_دارایی("Debt - Corporate Bond", "Conservative")
         )
+
+    def test_unanalyzed_reason_identifies_suspicious_nav(self):
+        report = {
+            "suspicious_jump_scheme_codes": ["123"],
+            "suspicious_jump_reasons": {"123": "جهش روزانه NAV بیش از ۵۰٪"}
+        }
+        reason = دلیل_تحلیل_نشدن("123", report, {"123", "456"})
+        self.assertIn("۵۰٪", reason)
+
+    def test_unanalyzed_reason_distinguishes_insufficient_history(self):
+        reason = دلیل_تحلیل_نشدن("456", {}, {"456"})
+        self.assertIn("سه‌ساله", reason)
 
     def test_small_group_scores_stay_near_middle(self):
         data = self.make_data().query("fund_group == 'Debt - Liquid'").head(2)
