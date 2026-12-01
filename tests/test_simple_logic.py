@@ -214,7 +214,7 @@ class TestFundData(unittest.TestCase):
         rows = []
         for date in dates:
             rows.append({
-                "scheme_code": "101.0", "scheme_name": "Fund A",
+                "scheme_code": "101", "scheme_name": "Fund A",
                 "date": date, "nav": 100 + (date - dates[0]).days * 0.01
             })
         for date in dates[:-2]:
@@ -391,7 +391,7 @@ class TestDatabase(unittest.TestCase):
             try:
                 rows = pd.DataFrame([
                     {
-                        "scheme_code": "101",
+                        "scheme_code": "101.0",
                         "scheme_name": "Fund A",
                         "fund_group": "Debt - Liquid",
                         "metrics_as_of": "2026-11-27",
