@@ -5,6 +5,8 @@ import io
 import re
 import requests
 import pandas as pd
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock, local
 
 آدرس_اصلی = "https://api.tigzig.com/mf/v1"
 
@@ -264,33 +266,59 @@ def دریافت_nav_رسمی_amfi(کد_صندوق_ها):
     return جدول
 
 
+# درخواست‌ها با همان فاصله قبلی ارسال می‌شوند، اما پاسخ چند بسته هم‌زمان دریافت می‌شود.
+قفل_NAV = Lock()
+زمان_درخواست_بعدی_NAV = 0.0
+نشست_محلی_NAV = local()
+
+
+def _دریافت_یک_بسته_NAV(دسته):
+    global زمان_درخواست_بعدی_NAV
+
+    # فاصله ۰٫۲۵ ثانیه‌ای بین شروع درخواست‌ها حفظ می‌شود تا نرخ ارسال بالا نرود.
+    with قفل_NAV:
+        اکنون = time.monotonic()
+        صبر = max(0, زمان_درخواست_بعدی_NAV - اکنون)
+        if صبر:
+            time.sleep(صبر)
+        زمان_درخواست_بعدی_NAV = time.monotonic() + 0.25
+
+    if not hasattr(نشست_محلی_NAV, "نشست"):
+        نشست_محلی_NAV.نشست = requests.Session()
+
+    پاسخ = نشست_محلی_NAV.نشست.get(
+        آدرس_اصلی + "/nav",
+        params={"schemes": ",".join(دسته)},
+        timeout=120
+    )
+    پاسخ.raise_for_status()
+
+    ردیف_ها = []
+    for صندوق in پاسخ.json().get("schemes", []):
+        for ردیف in صندوق.get("data", []):
+            ردیف_ها. append({
+                "scheme_code": str(صندوق["scheme_code"]),
+                "scheme_name": صندوق.get("scheme_name", ""),
+                "date": ردیف.get("date"),
+                "nav": ردیف.get("nav")
+            })
+    return ردیف_ها
+
+
 def دریافت_nav(کد_صندوق_ها):
-    همه_اطلاعات = []
-    اندازه_دسته = 50  # منبع تا ۵۰ صندوق را در هر درخواست می‌پذیرد.
-
+    اندازه_دسته = 50  # محدودیت بسته‌بندی منبع تغییر نکرده است.
     کدها = list(dict.fromkeys(str(کد).strip().removesuffix(".0") for کد in کد_صندوق_ها))
+    بسته_ها = [
+        کدها[شروع:شروع + اندازه_دسته]
+        for شروع in range(0, len(کدها), اندازه_دسته)
+    ]
 
-    for شروع in range(0, len(کدها), اندازه_دسته):
-        دسته = کدها[شروع:شروع + اندازه_دسته]
-        پاسخ = requests.get(
-            آدرس_اصلی + "/nav",
-            params={"schemes": ",".join(دسته)},
-            timeout=90
-        )
-        پاسخ.raise_for_status()
-
-        اطلاعات = پاسخ.json()
-        for صندوق in اطلاعات.get("schemes", []):
-            for ردیف in صندوق.get("data", []):
-                همه_اطلاعات.append({
-                    "scheme_code": str(صندوق["scheme_code"]),
-                    "scheme_name": صندوق.get("scheme_name", ""),
-                    "date": ردیف.get("date"),
-                    "nav": ردیف.get("nav")
-                })
-
-        if شروع + اندازه_دسته < len(کدها):
-            time.sleep(0.25)  # رعایت محدودیت تعداد درخواست‌های منبع
+    # دریافت هم‌زمان پاسخ‌ها زمان انتظار شبکه را کم می‌کند؛ ترتیب خروجی ثابت می‌ماند.
+    with ThreadPoolExecutor(max_workers=4) as اجراکننده:
+        پاسخ_بسته_ها = اجراکننده.map(_دریافت_یک_بسته_NAV, بسته_ها)
+        همه_اطلاعات = [
+            ردیف for ردیف_ها in پاسخ_بسته_ها for ردیف in ردیف_ها
+        ]
 
     جدول = pd.DataFrame(همه_اطلاعات)
     if جدول.empty:
