@@ -8,7 +8,7 @@ import pandas as pd
 import simple_data
 import simple_database
 from simple_metrics import بازدهی_در_بازه, محاسبه_شاخص_ها, تبدیل_پاسخ_آلفا_بتا
-from simple_ranking import رتبه_بندی, تعدیل_نوع_دارایی, انتخاب_صندوق_های_متنوع, محاسبه_وزن_سبد
+from simple_ranking import رتبه_بندی, تعدیل_نوع_دارایی, انتخاب_صندوق_های_متنوع, محاسبه_وزن_سبد, محاسبه_امتیاز_مقایسه
 
 
 class TestFundRanking(unittest.TestCase):
@@ -33,6 +33,30 @@ class TestFundRanking(unittest.TestCase):
                     "metrics_as_of": "2026-11-27"
                 })
         return pd.DataFrame(rows)
+
+    def test_comparison_gives_higher_score_to_lower_volatility(self):
+        data = pd.DataFrame({
+            "scheme_name": ["کم‌نوسان", "پرنوسان"],
+            "return_1y": [0.10, 0.10],
+            "return_3y": [0.30, 0.30],
+            "volatility": [0.10, 0.20],
+            "max_drawdown": [-0.10, -0.10],
+            "sharpe": [1.0, 1.0],
+            "sortino": [1.2, 1.2],
+        })
+        result = محاسبه_امتیاز_مقایسه(data)
+        self.assertGreater(result.loc[0, "comparison_score"], result.loc[1, "comparison_score"])
+
+    def test_comparison_needs_three_valid_metrics(self):
+        data = pd.DataFrame({
+            "return_1y": [0.10, None],
+            "return_3y": [None, None],
+            "volatility": [0.10, None],
+        })
+        result = محاسبه_امتیاز_مقایسه(data)
+        self.assertEqual(result.loc[0, "comparison_coverage"], 2)
+        self.assertTrue(pd.isna(result.loc[0, "comparison_score"]))
+        self.assertEqual(result.loc[1, "comparison_coverage"], 0)
 
     def test_conservative_prefers_debt_and_aggressive_prefers_equity(self):
         result = رتبه_بندی(self.make_data())
