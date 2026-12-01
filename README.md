@@ -1,5 +1,7 @@
 # Mutual Fund Risk & Return Ranking System
 
+> **Active beginner-friendly dashboard:** The Persian Streamlit version maintained on the `group-relative-ranking` branch is documented in [README-SIMPLE.md](README-SIMPLE.md). To run that version, install `requirements-simple.txt` and launch `streamlit run simple_app.py`. The `app/` and `src/fundrank/` paths below describe the separate research implementation, not the entry point of the simple dashboard.
+
 A research-oriented Python project for analysing Indian mutual-fund NAV histories, measuring risk and return, and ranking funds under investor risk profiles.
 
 ## Main capabilities
