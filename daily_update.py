@@ -20,7 +20,90 @@ from simple_validation import (
 )
 
 
+def دریافت_آلفا_بتا_با_حافظه(کدهای_صندوق, تصویر_قبلی, اکنون=None):
+    """مقادیر معتبر آلفا/بتا را تا هفت روز نگه می‌دارد و فقط داده‌های لازم را می‌گیرد."""
+    اکنون = pd.Timestamp.now(tz="UTC") if اکنون is None else pd.Timestamp(اکنون)
+    if اکنون.tzinfo is None:
+        اکنون = اکنون.tz_localize("UTC")
+
+    زمان_قبلی = (
+        تصویر_قبلی.get("alpha_beta_updated_at")
+        or تصویر_قبلی.get("updated_at_utc")
+    )
+    try:
+        تاریخ_قبلی = pd.to_datetime(زمان_قبلی, utc=True)
+        حافظه_تازه = pd.Timedelta(0) <= اکنون - تاریخ_قبلی <= pd.Timedelta(days=7)
+    except (TypeError, ValueError):
+        حافظه_تازه = False
+
+    داده_قبلی = pd.DataFrame(تصویر_قبلی.get("results", []))
+    قبلی = {}
+    if not داده_قبلی.empty and "scheme_code" in داده_قبلی.columns:
+        داده_قبلی["scheme_code"] = داده_قبلی["scheme_code"].map(normalize_scheme_code)
+        قبلی = {
+            str(ردیف["scheme_code"]): ردیف.to_dict()
+            for _, ردیف in داده_قبلی.iterrows()
+            if ردیف["scheme_code"] is not None
+        }
+
+    کدهای_معتبر_قبلی = {
+        کد for کد, ردیف in قبلی.items()
+        if pd.notna(ردیف.get("alpha")) and pd.notna(ردیف.get("beta"))
+    }
+    کدهای_درخواست = [
+        کد for کد in کدهای_صندوق
+        if not (حافظه_تازه and کد in کدهای_معتبر_قبلی)
+    ]
+
+    if کدهای_درخواست:
+        داده_جدید = دریافت_آلفا_بتا_از_سرویس(کدهای_درخواست, افق="3Y")
+        جدید = {
+            str(ردیف["scheme_code"]): ردیف.to_dict()
+            for _, ردیف in داده_جدید.iterrows()
+        }
+    else:
+        جدید = {}
+
+    ستون_ها = [
+        "alpha", "beta", "alpha_beta_sample_count",
+        "alpha_beta_benchmark", "alpha_beta_as_of",
+        "alpha_beta_source", "alpha_beta_error"
+    ]
+    خروجی = []
+
+    for کد in کدهای_صندوق:
+        قبلی_این_صندوق = قبلی.get(کد, {})
+        ردیف = قبلی_این_صندوق.copy() if حافظه_تازه and کد in کدهای_معتبر_قبلی else جدید.get(کد, {}).copy()
+        ردیف["scheme_code"] = کد
+        ردیف_جدید = جدید.get(کد, {})
+
+        for ستون in ستون_ها:
+            مقدار = ردیف.get(ستون)
+            خالی = مقدار is None or pd.isna(مقدار) or str(مقدار).strip() == ""
+            if خالی and ستون in قبلی_این_صندوق:
+                مقدار_قبلی = قبلی_این_صندوق[ستون]
+                if مقدار_قبلی is not None and not pd.isna(مقدار_قبلی) and str(مقدار_قبلی).strip() != "":
+                    ردیف[ستون] = مقدار_قبلی
+
+        if pd.notna(ردیف.get("alpha")) and pd.notna(ردیف.get("beta")):
+            ردیف["alpha_beta_error"] = ""
+        elif "alpha_beta_error" not in rدیف:
+            ردیف["alpha_beta_error"] = "داده آلفا یا بتا در دسترس نیست"
+
+        خروجی.append(ردیف)
+
+    زمان_به_روزرسانی = زمان_قبلی if حافظه_تازه and زمان_قبلی else اکنون.isoformat()
+    return pd.DataFrame(خروجی), زمان_به_روزرسانی, len(کدهای_درخواست)
+
+
 def main():
+    مسیر = Path("data/latest_snapshot.json")
+    try:
+        with مسیر.open("r", encoding="utf-8") as فایل:
+            تصویر_قبلی = json.load(فایل)
+    except (OSError, json.JSONDecodeError):
+        تصویر_قبلی = {}
+
     print("دریافت فهرست صندوق‌ها...")
     همه_صندوق_ها = validate_fund_metadata(دریافت_صندوق_ها())
     واجد_شرایط = انتخاب_صندوق_ها(همه_صندوق_ها)
@@ -76,8 +159,14 @@ def main():
 
     # آلفا و بتا را برای همه صندوق‌های تحلیل‌شده می‌گیریم، نه فقط پنج پیشنهاد.
     کدهای_همه_صندوق_ها = نتیجه["scheme_code"].astype(str).tolist()
-    print(f"دریافت آلفا و بتا برای همه {len(کدهای_همه_صندوق_ها)} صندوق...")
-    آلفا_بتا = دریافت_آلفا_بتا_از_سرویس(کدهای_همه_صندوق_ها, افق="3Y")
+    print(f"بررسی آلفا و بتا برای {len(کدهای_همه_صندوق_ها]} صندوق...")
+    آلفا_بتا, زمان_آلفا_بتا, تعداد_درخواست_آلفا_بتا = دریافت_آلفا_بتا_با_حافظه(
+        کدهای_همه_صندوق_ها, تصویر_قبلی
+    )
+    print(
+        "درخواست تازه آلفا/بتا:", تعداد_درخواست_آلفا_بتا,
+        "؛ استفاده از مقادیر معتبر قبلی:", len(کدهای_همه_صندوق_ها) - تعداد_درخواست_آلفا_بتا
+    )
 
     تعداد_آلفا = int(آلفا_بتا["alpha"].notna().sum())
     تعداد_بتا = int(آلفا_بتا["beta"].notna().sum())
@@ -138,6 +227,7 @@ def main():
         "funds_with_metrics": int(نتیجه["scheme_code"].nunique()),
         "funds_with_nav": int(nav["scheme_code"].nunique()),
         "nav_funds_received": int(nav["scheme_code"].nunique()),
+        "alpha_beta_updated_at": زمان_آلفا_بتا,
         "alpha_received": int(نتیجه["alpha"].notna().sum()),
         "beta_received": int(نتیجه["beta"].notna().sum()),
         "alpha_beta_errors": [
@@ -154,7 +244,6 @@ def main():
 
     # فایل قبلی فقط پس از اعتبارسنجی کامل جایگزین می‌شود؛ اجرای ناقص snapshot سالم را خراب نمی‌کند.
     validate_snapshot_payload(خروجی)
-    مسیر = Path("data/latest_snapshot.json")
     مسیر.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=مسیر.parent, delete=False) as فایل_موقت:
         json.dump(خروجی, فایل_موقت, ensure_ascii=False, indent=2, allow_nan=False)
