@@ -311,6 +311,20 @@ class TestFundData(unittest.TestCase):
             "Debt - Liquid"
         )
 
+    def test_zero_risk_keeps_sharpe_and_sortino_empty(self):
+        today = pd.Timestamp.now(tz="Asia/Kolkata").normalize().tz_localize(None)
+        dates = pd.date_range(end=today, periods=1100, freq="D")
+        data = pd.DataFrame({
+            "scheme_code": "901",
+            "scheme_name": "Flat Fund",
+            "date": dates,
+            "nav": 100.0
+        })
+        result = محاسبه_شاخص_ها(data)
+        self.assertEqual(len(result), 1)
+        self.assertTrue(pd.isna(result.loc[0, "sharpe"]))
+        self.assertTrue(pd.isna(result.loc[0, "sortino"]))
+
     def test_metrics_calculate_three_year_returns_from_daily_nav(self):
         dates = pd.date_range("2023-11-27", "2026-11-27", freq="B")
         nav = 100 * (1.0005 ** np.arange(len(dates)))
