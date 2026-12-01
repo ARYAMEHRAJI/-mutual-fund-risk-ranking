@@ -296,7 +296,7 @@ def _دریافت_یک_بسته_NAV(دسته):
     ردیف_ها = []
     for صندوق in پاسخ.json().get("schemes", []):
         for ردیف in صندوق.get("data", []):
-            ردیف_ها. append({
+            ردیف_ها.append({
                 "scheme_code": str(صندوق["scheme_code"]),
                 "scheme_name": صندوق.get("scheme_name", ""),
                 "date": ردیف.get("date"),
