@@ -6,6 +6,12 @@ on:
     branches: [group-relative-ranking]
     paths:
       - ".github/workflows/refresh-simple-snapshot.yml"
+      - "daily_update.py"
+      - "simple_data.py"
+      - "simple_metrics.py"
+      - "simple_validation.py"
+      - "simple_ranking.py"
+      - "requirements-simple.txt"
   schedule:
     - cron: "15 3 * * 1-5"
 
