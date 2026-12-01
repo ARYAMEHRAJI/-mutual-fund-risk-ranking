@@ -11,7 +11,7 @@ import streamlit as st
 
 from simple_data import دریافت_صندوق_ها, انتخاب_صندوق_ها, دریافت_nav, دریافت_دارایی_تحت_مدیریت
 from simple_metrics import محاسبه_شاخص_ها, دریافت_آلفا_بتا_از_سرویس
-from simple_ranking import رتبه_بندی, انتخاب_صندوق_های_متنوع, محاسبه_وزن_سبد
+from simple_ranking import رتبه_بندی, انتخاب_صندوق_های_متنوع, محاسبه_وزن_سبد, محاسبه_امتیاز_مقایسه
 from simple_database import ذخیره_نتایج, آمار_پایگاه_داده
 from simple_validation import validate_fund_metadata, validate_nav_data, validate_aum_data, validate_snapshot_payload
 
@@ -415,42 +415,8 @@ if صفحه_فعال == "مقایسه صندوق‌ها":
         )
         if not نتیجه_مقایسه[["alpha", "beta"]].notna().any().any():
             st.caption("آلفا و بتا در حال حاضر از منبع داده دریافت نشدند؛ این موضوع به معنی صفر بودن این شاخص‌ها نیست.")
-        # امتیاز ترکیبی صندوق‌های انتخاب‌شده بر پایه معیارهای عملکرد و ریسک
-        # آلفا و بتا به دلیل تفاوت شاخص مرجع و AUM به دلیل اینکه اندازه صندوق است،
-        # در امتیاز کلی وارد نمی‌شوند و جداگانه نمایش داده می‌شوند.
-        معیارهای_امتیاز_مقایسه = {
-            "return_1y": True,
-            "return_3y": True,
-            "volatility": False,
-            "max_drawdown": True,
-            "sharpe": True,
-            "sortino": True
-        }
-        امتیازهای_مقایسه = []
-        for ستون, بیشتر_بهتر in معیارهای_امتیاز_مقایسه.items():
-            if ستون not in نتیجه_مقایسه.columns:
-                continue
-            مقدار = pd.to_numeric(نتیجه_مقایسه[ستون], errors="coerce")
-            if not بیشتر_بهتر:
-                مقدار = -مقدار
-            تعداد_معتبر = int(مقدار.notna().sum())
-            if تعداد_معتبر == 0:
-                continue
-            if تعداد_معتبر == 1:
-                رتبه_درصدی = pd.Series(50.0, index=نتیجه_مقایسه.index).where(مقدار.notna())
-            else:
-                رتبه_درصدی = مقدار.rank(pct=True, ascending=True, method="average") * 100
-            امتیازهای_مقایسه.append(رتبه_درصدی.rename(ستون))
-        if امتیازهای_مقایسه:
-            جدول_امتیازهای_مقایسه = pd.concat(امتیازهای_مقایسه, axis=1)
-            نتیجه_مقایسه["comparison_score"] = جدول_امتیازهای_مقایسه.mean(axis=1)
-            نتیجه_مقایسه["comparison_coverage"] = جدول_امتیازهای_مقایسه.notna().sum(axis=1)
-            نتیجه_مقایسه.loc[
-                نتیجه_مقایسه["comparison_coverage"] < 3, "comparison_score"
-            ] = float("nan")
-        else:
-            نتیجه_مقایسه["comparison_score"] = float("nan")
-            نتیجه_مقایسه["comparison_coverage"] = 0
+        # امتیاز ترکیبی عملکرد و ریسک؛ نوسان کمتر امتیاز بیشتری می‌گیرد.
+        نتیجه_مقایسه = محاسبه_امتیاز_مقایسه(نتیجه_مقایسه)
 
         صندوق_های_دارای_امتیاز = نتیجه_مقایسه.dropna(subset=["comparison_score"]).sort_values(
             "comparison_score", ascending=False
