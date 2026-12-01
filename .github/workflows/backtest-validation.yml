@@ -6,6 +6,10 @@ on:
     branches: [group-relative-ranking]
     paths:
       - "backtest_validation.py"
+      - "simple_data.py"
+      - "simple_metrics.py"
+      - "simple_ranking.py"
+      - "simple_validation.py"
       - ".github/workflows/backtest-validation.yml"
 
 permissions:
