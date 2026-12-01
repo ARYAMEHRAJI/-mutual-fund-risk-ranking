@@ -5,7 +5,6 @@ import numpy as np
 import time
 import pandas as pd
 from concurrent.futures import ThreadPoolExecutor
-from zoneinfo import ZoneInfo
 from threading import Lock
 
 
