@@ -98,7 +98,8 @@ def تشخیص_ETF(نام_صندوق):
     نام = str(نام_صندوق).lower()
     صندوق_در_صندوق = re.search(r"\bfof\b|\bfund\s+of\s+funds?\b", نام)
     دارای_نام_ETF = re.search(r"\betf\b", نام)
-    return bool(دارای_نام_ETF) and not bool(صندوق_در_صندوق)
+    # ETF باید در نام باشد و صندوق، صندوقِ صندوق‌ها (FoF) نباشد.
+    return bool(دارای_نام_ETF and not صندوق_در_صندوق)
 
 
 def دریافت_دارایی_تحت_مدیریت(کد_صندوق_ها):
