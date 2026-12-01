@@ -1,6 +1,7 @@
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
@@ -10,6 +11,7 @@ import simple_database
 from simple_metrics import بازدهی_در_بازه, محاسبه_شاخص_ها, تبدیل_پاسخ_آلفا_بتا
 from simple_ranking import رتبه_بندی, تعدیل_نوع_دارایی, انتخاب_صندوق_های_متنوع, محاسبه_وزن_سبد, محاسبه_امتیاز_مقایسه
 from simple_validation import دلیل_تحلیل_نشدن
+import daily_update
 
 
 class TestFundRanking(unittest.TestCase):
@@ -77,6 +79,56 @@ class TestFundRanking(unittest.TestCase):
             تعدیل_نوع_دارایی("Debt - Credit Risk", "Conservative"),
             تعدیل_نوع_دارایی("Debt - Corporate Bond", "Conservative")
         )
+
+    def test_alpha_beta_cache_only_requests_missing_funds(self):
+        now = pd.Timestamp("2026-12-01T12:00:00Z")
+        previous = {
+            "updated_at_utc": now.isoformat(),
+            "results": [{
+                "scheme_code": "101", "alpha": 0.12, "beta": 0.85,
+                "alpha_beta_as_of": "2026-11-30",
+                "alpha_beta_source": "Charlie Alpha API"
+            }]
+        }
+        missing = pd.DataFrame([{
+            "scheme_code": "202", "alpha": np.nan, "beta": np.nan,
+            "alpha_beta_error": "آلفا در پاسخ افق 3Y موجود نیست"
+        }])
+        with patch("daily_update.دریافت_آلفا_بتا_از_سرویس", return_value=missing) as api:
+            result, refreshed_at, requested = daily_update.دریافت_آلفا_بتا_با_حافظه(
+                ["101", "202"], previous, now
+            )
+        api.assert_called_once_with(["202"], افق="3Y")
+        self.assertEqual(requested, 1)
+        self.assertAlmostEqual(result.loc[0, "alpha"], 0.12)
+        self.assertAlmostEqual(result.loc[0, "beta"], 0.85)
+        self.assertEqual(refreshed_at, now.isoformat())
+
+    def test_stale_alpha_beta_cache_refreshes_all_funds(self):
+        now = pd.Timestamp("2026-12-01T12:00:00Z")
+        old_time = (now - pd.Timedelta(days=10)).isoformat()
+        previous = {
+            "alpha_beta_updated_at": old_time,
+            "results": [{
+                "scheme_code": "101", "alpha": 0.12, "beta": 0.85,
+                "alpha_beta_as_of": "2026-11-20"
+            }]
+        }
+        failed = pd.DataFrame([
+            {"scheme_code": code, "alpha": np.nan, "beta": np.nan,
+             "alpha_beta_error": "خطای موقت سرویس"}
+            for code in ["101", "202"]
+        ])
+        with patch("daily_update.دریافت_آلفا_بتا_از_سرویس", return_value=failed) as api:
+            result, refreshed_at, requested = daily_update.دریافت_آلفا_بتا_با_حافظه(
+                ["101", "202"], previous, now
+            )
+        api.assert_called_once_with(["101", "202"], افق="3Y")
+        self.assertEqual(requested, 2)
+        self.assertAlmostEqual(result.loc[0, "alpha"], 0.12)
+        self.assertAlmostEqual(result.loc[0, "beta"], 0.85)
+        self.assertEqual(refreshed_at, now.isoformat())
+
 
     def test_unanalyzed_reason_identifies_suspicious_nav(self):
         report = {
