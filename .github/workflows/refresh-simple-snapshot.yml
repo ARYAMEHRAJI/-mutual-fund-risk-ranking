@@ -1,4 +1,5 @@
 name: Refresh simple mutual fund data
+# Manual refresh trigger: harmless workflow-file update
 
 on:
   workflow_dispatch:
