@@ -1,3 +1,10 @@
+# -*- coding: utf-8 -*-
+# ============================================================
+# نقش این فایل: کنترل کیفیت داده‌ها و شناسایی اطلاعات ناقص، قدیمی یا ناسازگار
+# بالای هر تابع و کلاس، توضیح فارسی درباره مسئولیت آن آمده است.
+# اولویت در اصلاح این فایل، حفظ رفتار و نتیجه محاسبات فعلی است.
+# ============================================================
+
 """کنترل کیفیت داده‌ها پیش از محاسبه و نمایش در داشبورد.
 
 داده خراب را بی‌صدا اصلاح نمی‌کنیم؛ آن را گزارش می‌کنیم و در صورت نیاز
@@ -37,10 +44,14 @@ REQUIRED_SNAPSHOT_FIELDS = {
 REQUIRED_RESULT_FIELDS = {"scheme_code", "scheme_name", "fund_group", "metrics_as_of"}
 
 
+# توضیح: این تابع وظیفه «india today» را بر عهده دارد؛ ورودی‌ها و خروجی‌ها در بدنه تابع مشخص شده‌اند.
+# نکته: پیش از تغییر این بخش، اثر آن بر سایر قسمت‌های پروژه بررسی شود.
 def india_today():
     return pd.Timestamp.now(tz="Asia/Kolkata").normalize().tz_localize(None)
 
 
+# توضیح: این تابع وظیفه «normalize scheme code» را بر عهده دارد؛ ورودی‌ها و خروجی‌ها در بدنه تابع مشخص شده‌اند.
+# نکته: پیش از تغییر این بخش، اثر آن بر سایر قسمت‌های پروژه بررسی شود.
 def normalize_scheme_code(value):
     text = str(value).strip()
     if text.endswith(".0"):
@@ -50,6 +61,8 @@ def normalize_scheme_code(value):
     return text
 
 
+# توضیح: این تابع وظیفه «validate fund metadata» را بر عهده دارد؛ ورودی‌ها و خروجی‌ها در بدنه تابع مشخص شده‌اند.
+# نکته: پیش از تغییر این بخش، اثر آن بر سایر قسمت‌های پروژه بررسی شود.
 def validate_fund_metadata(metadata):
     """Fail closed if the provider metadata is structurally unsafe."""
     if not isinstance(metadata, pd.DataFrame) or metadata.empty:
@@ -88,6 +101,8 @@ def validate_fund_metadata(metadata):
     return data.reset_index(drop=True)
 
 
+# توضیح: این تابع وظیفه «validate nav against amfi» را بر عهده دارد؛ ورودی‌ها و خروجی‌ها در بدنه تابع مشخص شده‌اند.
+# نکته: پیش از تغییر این بخش، اثر آن بر سایر قسمت‌های پروژه بررسی شود.
 def validate_nav_against_amfi(nav, amfi_nav, expected_codes=None,
                               tolerance=0.0001, minimum_match_ratio=0.95):
     """آخرین NAV منبع اصلی را با فایل رسمی AMFI تطبیق می‌دهد."""
@@ -208,6 +223,8 @@ def validate_nav_against_amfi(nav, amfi_nav, expected_codes=None,
     return داده.reset_index(drop=True), گزارش
 
 
+# توضیح: این تابع وظیفه «validate nav data» را بر عهده دارد؛ ورودی‌ها و خروجی‌ها در بدنه تابع مشخص شده‌اند.
+# نکته: پیش از تغییر این بخش، اثر آن بر سایر قسمت‌های پروژه بررسی شود.
 def validate_nav_data(nav, expected_codes=None, as_of_date=None,
                       max_staleness_days=MAX_NAV_STALENESS_DAYS):
     """Return only defensible NAV observations plus a transparent QA report."""
@@ -309,6 +326,8 @@ def validate_nav_data(nav, expected_codes=None, as_of_date=None,
 
 
 
+# توضیح: این تابع وظیفه «دلیل تحلیل نشدن» را بر عهده دارد؛ ورودی‌ها و خروجی‌ها در بدنه تابع مشخص شده‌اند.
+# نکته: پیش از تغییر این بخش، اثر آن بر سایر قسمت‌های پروژه بررسی شود.
 def دلیل_تحلیل_نشدن(کد, گزارش_NAV, کدهای_NAV_معتبر):
     """علت واقعی خارج ماندن یک صندوق از تحلیل را از گزارش کنترل کیفیت مشخص می‌کند."""
     کد = normalize_scheme_code(کد)
@@ -331,6 +350,8 @@ def دلیل_تحلیل_نشدن(کد, گزارش_NAV, کدهای_NAV_معتبر
     return "تاریخچه سه‌ساله یا تعداد نقاط NAV برای محاسبه شاخص‌های لازم کافی نیست."
 
 
+# توضیح: این تابع وظیفه «validate aum data» را بر عهده دارد؛ ورودی‌ها و خروجی‌ها در بدنه تابع مشخص شده‌اند.
+# نکته: پیش از تغییر این بخش، اثر آن بر سایر قسمت‌های پروژه بررسی شود.
 def validate_aum_data(aum, expected_codes=None, as_of_date=None,
                       max_staleness_days=MAX_NAV_STALENESS_DAYS):
     """Keep only positive, finite, fresh AUM observations with unambiguous IDs."""
@@ -383,6 +404,8 @@ def validate_aum_data(aum, expected_codes=None, as_of_date=None,
     return data.reset_index(drop=True), report
 
 
+# توضیح: این تابع وظیفه «validate snapshot payload» را بر عهده دارد؛ ورودی‌ها و خروجی‌ها در بدنه تابع مشخص شده‌اند.
+# نکته: پیش از تغییر این بخش، اثر آن بر سایر قسمت‌های پروژه بررسی شود.
 def validate_snapshot_payload(payload, max_staleness_days=MAX_NAV_STALENESS_DAYS):
     """Reject malformed, stale, duplicated, or numerically impossible snapshots."""
     if not isinstance(payload, dict):
