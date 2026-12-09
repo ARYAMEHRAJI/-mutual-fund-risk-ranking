@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 # ============================================================
 # نقش این فایل: آزمون منطق رتبه‌بندی، امتیازدهی، تنوع سبد، محاسبات و پایگاه داده
-# توضیح فارسی بالای کلاس‌ها و آزمون‌ها اضافه شده است.
-# این فایل فقط رفتار برنامه را آزمایش می‌کند و نباید منطق اصلی را تغییر دهد.
+# توضیحات هر آزمون هدف بررسی‌شده را به زبان ساده بیان می‌کند.
+# این فایل فقط آزمون است؛ تغییر در آن نباید انتظار یا منطق اصلی برنامه را ناخواسته عوض کند.
 # ============================================================
 
 import os
@@ -21,11 +21,9 @@ from simple_validation import دلیل_تحلیل_نشدن
 import daily_update
 
 
-# توضیح: این کلاس، مجموعه‌ای از آزمون‌های مرتبط را کنار هم قرار می‌دهد.
-# نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+# آزمون‌های رتبه‌بندی، امتیازدهی، انتخاب متنوع صندوق‌ها و تعیین وزن سبد را در بر می‌گیرد.
 class TestFundRanking(unittest.TestCase):
-    # توضیح: این تابع کمکی برای آماده‌سازی داده‌های آزمون استفاده می‌شود.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # داده نمونه صندوق‌ها را برای آزمون رتبه‌بندی و مقایسه پروفایل‌ها آماده می‌کند.
     def make_data(self):
         rows = []
         for group in ["Debt - Liquid", "Equity - Large Cap"]:
@@ -48,8 +46,7 @@ class TestFundRanking(unittest.TestCase):
                 })
         return pd.DataFrame(rows)
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «comparison gives higher score to lower volatility» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که در مقایسه دو صندوق، صندوق کم‌نوسان امتیاز بیشتری بگیرد.
     def test_comparison_gives_higher_score_to_lower_volatility(self):
         data = pd.DataFrame({
             "scheme_name": ["کم‌نوسان", "پرنوسان"],
@@ -63,8 +60,7 @@ class TestFundRanking(unittest.TestCase):
         result = محاسبه_امتیاز_مقایسه(data)
         self.assertGreater(result.loc[0, "comparison_score"], result.loc[1, "comparison_score"])
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «comparison needs three valid metrics» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که محاسبه امتیاز مقایسه به حداقل سه شاخص معتبر نیاز داشته باشد.
     def test_comparison_needs_three_valid_metrics(self):
         data = pd.DataFrame({
             "return_1y": [0.10, None],
@@ -76,8 +72,7 @@ class TestFundRanking(unittest.TestCase):
         self.assertTrue(pd.isna(result.loc[0, "comparison_score"]))
         self.assertEqual(result.loc[1, "comparison_coverage"], 0)
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «conservative prefers debt and aggressive prefers equity» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که پروفایل محافظه‌کار به صندوق‌های بدهی و پروفایل ریسک‌پذیر به سهام تمایل بیشتری داشته باشد.
     def test_conservative_prefers_debt_and_aggressive_prefers_equity(self):
         result = رتبه_بندی(self.make_data())
         debt = result[result["fund_group"].str.startswith("Debt")].iloc[0]
@@ -85,24 +80,21 @@ class TestFundRanking(unittest.TestCase):
         self.assertGreater(debt["Conservative_score"], equity["Conservative_score"])
         self.assertGreater(equity["Aggressive_score"], debt["Aggressive_score"])
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «conservative profile penalizes aggressive hybrid» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که صندوق‌های مختلط پرریسک در پروفایل محافظه‌کار امتیاز کمتری بگیرند.
     def test_conservative_profile_penalizes_aggressive_hybrid(self):
         self.assertGreater(
             تعدیل_نوع_دارایی("Hybrid - Conservative", "Conservative"),
             تعدیل_نوع_دارایی("Hybrid - Aggressive", "Conservative")
         )
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «conservative profile penalizes credit risk funds» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که صندوق‌های دارای ریسک اعتباری در پروفایل محافظه‌کار جریمه شوند.
     def test_conservative_profile_penalizes_credit_risk_funds(self):
         self.assertLess(
             تعدیل_نوع_دارایی("Debt - Credit Risk", "Conservative"),
             تعدیل_نوع_دارایی("Debt - Corporate Bond", "Conservative")
         )
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «conservative profile excludes credit risk funds» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که صندوق‌های ریسک اعتباری از انتخاب نهایی پروفایل محافظه‌کار حذف شوند.
     def test_conservative_profile_excludes_credit_risk_funds(self):
         data = pd.DataFrame([
             {"scheme_code": "1", "scheme_name": "Credit Risk Fund",
@@ -130,8 +122,7 @@ class TestFundRanking(unittest.TestCase):
         self.assertNotIn("1", conservative["scheme_code"].tolist())
         self.assertIn("1", moderate["scheme_code"].tolist())
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «alpha beta cache only requests missing funds» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که برای صندوق‌های دارای آلفا و بتای معتبر، درخواست تکراری ارسال نشود.
     def test_alpha_beta_cache_only_requests_missing_funds(self):
         now = pd.Timestamp("2026-12-01T12:00:00Z")
         previous = {
@@ -157,8 +148,7 @@ class TestFundRanking(unittest.TestCase):
         self.assertEqual(refreshed_at, now.isoformat())
         self.assertNotIn("metrics_as_of", result.columns)
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «stale alpha beta cache refreshes all funds» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که در صورت قدیمی بودن حافظه آلفا و بتا، اطلاعات همه صندوق‌ها دوباره دریافت شود.
     def test_stale_alpha_beta_cache_refreshes_all_funds(self):
         now = pd.Timestamp("2026-12-01T12:00:00Z")
         old_time = (now - pd.Timedelta(days=10)).isoformat()
@@ -185,8 +175,7 @@ class TestFundRanking(unittest.TestCase):
         self.assertEqual(refreshed_at, now.isoformat())
 
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «unanalyzed reason identifies suspicious nav» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که علت تحلیل نشدن صندوق دارای NAV مشکوک درست گزارش شود.
     def test_unanalyzed_reason_identifies_suspicious_nav(self):
         report = {
             "suspicious_jump_scheme_codes": ["123"],
@@ -195,21 +184,18 @@ class TestFundRanking(unittest.TestCase):
         reason = دلیل_تحلیل_نشدن("123", report, {"123", "456"})
         self.assertIn("۵۰٪", reason)
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «unanalyzed reason distinguishes insufficient history» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که کمبود سابقه اطلاعات از سایر علت‌های تحلیل نشدن تفکیک شود.
     def test_unanalyzed_reason_distinguishes_insufficient_history(self):
         reason = دلیل_تحلیل_نشدن("456", {}, {"456"})
         self.assertIn("سه‌ساله", reason)
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «small group scores stay near middle» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که امتیاز صندوق‌ها در گروه‌های کوچک بیش از حد به رتبه‌های انتهایی کشیده نشود.
     def test_small_group_scores_stay_near_middle(self):
         data = self.make_data().query("fund_group == 'Debt - Liquid'").head(2)
         result = رتبه_بندی(data)
         self.assertLess(result["return_score"].max(), 60)
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «missing long term return is not ranked» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که صندوق فاقد بازدهی بلندمدت معتبر وارد رتبه‌بندی نشود.
     def test_missing_long_term_return_is_not_ranked(self):
         data = self.make_data()
         data.loc[0, "return_3y"] = np.nan
@@ -220,8 +206,7 @@ class TestFundRanking(unittest.TestCase):
 
 
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «diversified recommendations for all profiles» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که پیشنهادهای هر چهار پروفایل از تنوع کافی برخوردار باشند.
     def test_diversified_recommendations_for_all_profiles(self):
         rows = []
         groups = [
@@ -265,8 +250,7 @@ class TestFundRanking(unittest.TestCase):
                 3
             )
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «healthcare concentration is limited» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که تمرکز بیش از حد سبد روی گروه سلامت محدود شود.
     def test_healthcare_concentration_is_limited(self):
         data = pd.DataFrame([
             {"scheme_code": "1", "scheme_name": "Healthcare Fund A", "fund_group": "Equity - Sectoral", "score": 99},
@@ -281,8 +265,7 @@ class TestFundRanking(unittest.TestCase):
         self.assertFalse({"1", "2", "7"}.intersection(set(selected["scheme_code"])))
 
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «portfolio weights sum to 100 for all profiles» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که مجموع وزن‌های هر چهار پروفایل برابر ۱۰۰ درصد باشد.
     def test_portfolio_weights_sum_to_100_for_all_profiles(self):
         data = pd.DataFrame([
             {"scheme_name": "Debt A", "fund_group": "Debt - Liquid"},
@@ -297,8 +280,7 @@ class TestFundRanking(unittest.TestCase):
             self.assertAlmostEqual(result["portfolio_weight"].sum(), 100.0, places=1)
             self.assertTrue((result["portfolio_weight"] >= 0).all())
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «lower volatility gets higher weight within same asset group» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که در یک گروه دارایی، صندوق کم‌نوسان‌تر وزن بیشتری بگیرد.
     def test_lower_volatility_gets_higher_weight_within_same_asset_group(self):
         data = pd.DataFrame([
             {"scheme_name": "Low volatility equity", "fund_group": "Equity - Large Cap", "volatility": 0.10},
@@ -311,8 +293,7 @@ class TestFundRanking(unittest.TestCase):
         self.assertLessEqual(result["portfolio_weight"].max(), 40.0)
         self.assertAlmostEqual(result["portfolio_weight"].sum(), 100.0, places=1)
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «missing volatility uses equal weights within group» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که در نبود اطلاعات نوسان، وزن صندوق‌های همان گروه به‌صورت برابر تعیین شود.
     def test_missing_volatility_uses_equal_weights_within_group(self):
         data = pd.DataFrame([
             {"scheme_name": "Equity A", "fund_group": "Equity - Large Cap", "volatility": 0.10},
@@ -327,8 +308,7 @@ class TestFundRanking(unittest.TestCase):
         )
         self.assertAlmostEqual(result["portfolio_weight"].sum(), 100.0, places=1)
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «portfolio weight cap is 40 and preserves group total when possible» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که وزن هر صندوق از ۴۰ درصد بیشتر نشود و سهم گروه تا حد امکان حفظ شود.
     def test_portfolio_weight_cap_is_40_and_preserves_group_total_when_possible(self):
         data = pd.DataFrame([
             {"scheme_name": "Debt A", "fund_group": "Debt - Liquid", "volatility": 0.20},
@@ -347,8 +327,7 @@ class TestFundRanking(unittest.TestCase):
         ].sum()
         self.assertAlmostEqual(debt_total, 68.4, places=1)
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «missing asset types are redistributed» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که در نبود یک نوع دارایی، وزن آن میان دارایی‌های موجود بازتوزیع شود.
     def test_missing_asset_types_are_redistributed(self):
         data = pd.DataFrame([
             {"scheme_name": "Equity A", "fund_group": "Equity - Large Cap"},
@@ -365,8 +344,7 @@ class TestFundRanking(unittest.TestCase):
         )
 
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «final fallback never selects more than two from one group» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که حتی در انتخاب جایگزین نهایی، بیش از دو صندوق از یک گروه انتخاب نشود.
     def test_final_fallback_never_selects_more_than_two_from_one_group(self):
         data = pd.DataFrame({
             "scheme_code": ["1", "2", "3", "4", "5", "6"],
@@ -381,11 +359,9 @@ class TestFundRanking(unittest.TestCase):
         self.assertLessEqual(selected["fund_group"].value_counts().max(), 2)
 
 
-# توضیح: این کلاس، مجموعه‌ای از آزمون‌های مرتبط را کنار هم قرار می‌دهد.
-# نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+# آزمون‌های محاسبه شاخص‌ها، دسته‌بندی صندوق‌ها، فیلتر داده و پردازش آلفا و بتا را در بر می‌گیرد.
 class TestFundData(unittest.TestCase):
-    # توضیح: این آزمون بررسی می‌کند که رفتار «records actual nav date separately from common reference date» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که تاریخ واقعی NAV هر صندوق جدا از تاریخ مرجع مشترک ثبت شود.
     def test_records_actual_nav_date_separately_from_common_reference_date(self):
         today = pd.Timestamp.now(tz="Asia/Kolkata").normalize().tz_localize(None)
         dates = pd.date_range(end=today, periods=1100, freq="D")
@@ -408,8 +384,7 @@ class TestFundData(unittest.TestCase):
         self.assertEqual(fund_b["nav_as_of"], (today - pd.Timedelta(days=2)).strftime("%Y-%m-%d"))
         self.assertEqual(int(fund_b["nav_lag_days"]), 2)
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «category matching is exact» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که دسته‌بندی صندوق‌ها بر اساس نام گروه، دقیق و بدون تطبیق اشتباه انجام شود.
     def test_category_matching_is_exact(self):
         self.assertEqual(
             simple_data.پیدا_کردن_گروه("Large Cap Fund"),
@@ -453,8 +428,7 @@ class TestFundData(unittest.TestCase):
         self.assertTrue(simple_data.تشخیص_ETF("Nippon India Nifty Pharma ETF"))
         self.assertFalse(simple_data.تشخیص_ETF("Mirae Asset NYSE FANG ETF Fund of Fund"))
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «fund filters keep only supported open direct growth schemes» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که فقط صندوق‌های فعال، قابل پشتیبانی، از نوع مستقیم، رشد و باز باقی بمانند.
     def test_fund_filters_keep_only_supported_open_direct_growth_schemes(self):
         data = pd.DataFrame([
             {
@@ -493,8 +467,7 @@ class TestFundData(unittest.TestCase):
             "Debt - Liquid"
         )
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «zero risk keeps sharpe and sortino empty» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که برای صندوق بدون ریسک و نوسان، نسبت شارپ و سورتینو خالی بماند.
     def test_zero_risk_keeps_sharpe_and_sortino_empty(self):
         today = pd.Timestamp.now(tz="Asia/Kolkata").normalize().tz_localize(None)
         dates = pd.date_range(end=today, periods=1100, freq="D")
@@ -509,8 +482,7 @@ class TestFundData(unittest.TestCase):
         self.assertTrue(pd.isna(result.loc[0, "sharpe"]))
         self.assertTrue(pd.isna(result.loc[0, "sortino"]))
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «metrics calculate three year returns from daily nav» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که بازدهی یک‌ساله و سه‌ساله و نوسان از تاریخچه روزانه NAV محاسبه شوند.
     def test_metrics_calculate_three_year_returns_from_daily_nav(self):
         dates = pd.date_range("2023-11-27", "2026-11-27", freq="B")
         nav = 100 * (1.0005 ** np.arange(len(dates)))
@@ -526,8 +498,7 @@ class TestFundData(unittest.TestCase):
         self.assertTrue(pd.notna(result.loc[0, "return_3y"]))
         self.assertGreater(result.loc[0, "volatility"], 0)
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «return uses nearby dates only» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که محاسبه بازدهی فقط از تاریخ‌های نزدیک به بازه هدف استفاده کند.
     def test_return_uses_nearby_dates_only(self):
         data = pd.DataFrame({
             "date": pd.to_datetime(["2026-01-05", "2026-01-10"]),
@@ -548,8 +519,7 @@ class TestFundData(unittest.TestCase):
         self.assertTrue(pd.isna(old_value))
 
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «alpha beta parser reads normal response» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که اطلاعات آلفا و بتا از پاسخ معمول سرویس به‌درستی استخراج شوند.
     def test_alpha_beta_parser_reads_normal_response(self):
         data = {
             "metrics": {"3Y": {"alpha": 12.5, "beta": 0.8}},
@@ -566,8 +536,7 @@ class TestFundData(unittest.TestCase):
         self.assertEqual(result["alpha_beta_sample_count"], 36)
         self.assertEqual(result["alpha_beta_benchmark"], "NIFTY 50")
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «alpha beta parser accepts uppercase horizon» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که پردازش آلفا و بتا با حروف بزرگ و کوچک افق زمانی سازگار باشد.
     def test_alpha_beta_parser_accepts_uppercase_horizon(self):
         data = {
             "metrics": {"3Y": {"alpha": 5, "beta": 1.1}},
@@ -580,8 +549,7 @@ class TestFundData(unittest.TestCase):
         self.assertAlmostEqual(result["beta"], 1.1)
         self.assertEqual(result["alpha_beta_sample_count"], 20)
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «alpha beta parser keeps missing values empty» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که در نبود داده آلفا یا بتا، مقدار خالی حفظ و خطا ثبت شود.
     def test_alpha_beta_parser_keeps_missing_values_empty(self):
         result = تبدیل_پاسخ_آلفا_بتا({"metrics": {}}, "789")
 
@@ -591,11 +559,9 @@ class TestFundData(unittest.TestCase):
         self.assertIn("بتا", result["alpha_beta_error"])
 
 
-# توضیح: این کلاس، مجموعه‌ای از آزمون‌های مرتبط را کنار هم قرار می‌دهد.
-# نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+# آزمون‌های ذخیره‌سازی، به‌روزرسانی و شمارش اطلاعات در پایگاه داده را در بر می‌گیرد.
 class TestDatabase(unittest.TestCase):
-    # توضیح: این آزمون بررسی می‌کند که رفتار «saves all rows and updates existing record» مطابق انتظار باشد.
-    # نکته: هر آزمون باید مستقل و قابل اجرا باشد.
+    # بررسی می‌کند که همه ردیف‌ها ذخیره و رکوردهای قبلی بدون ایجاد رکورد تکراری به‌روزرسانی شوند.
     def test_saves_all_rows_and_updates_existing_record(self):
         with tempfile.TemporaryDirectory() as folder:
             old_path = simple_database.مسیر_پایگاه

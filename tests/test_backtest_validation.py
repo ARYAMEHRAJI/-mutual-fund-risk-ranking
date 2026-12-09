@@ -13,11 +13,9 @@ import pandas as pd
 from backtest_validation import forward_return, metrics_at_date, محاسبه_عملکرد_سبد
 
 
-# توضیح: این کلاس، آزمون‌ها یا داده‌های مرتبط را در یک مجموعه نگه می‌دارد.
-# نکته: پیش از تغییر این بخش، اثر آن بر سایر قسمت‌های پروژه بررسی شود.
+# آزمون‌های مربوط به صحت محاسبات بازآزمایی تاریخی را در بر می‌گیرد.
 class BacktestValidationTests(unittest.TestCase):
-    # توضیح: این آزمون بررسی می‌کند که رفتار «forward return uses only nav on or before target» مطابق انتظار باشد.
-    # نکته: پیش از تغییر این بخش، اثر آن بر سایر قسمت‌های پروژه بررسی شود.
+    # بررسی می‌کند که محاسبه بازدهی آینده از NAVهای بعد از تاریخ هدف استفاده نکند.
     def test_forward_return_uses_only_nav_on_or_before_target(self):
         dates = pd.to_datetime(["2024-01-31", "2024-02-29", "2024-03-01"]).to_numpy()
         values = np.array([100.0, 110.0, 999.0])
@@ -26,8 +24,7 @@ class BacktestValidationTests(unittest.TestCase):
 
         self.assertAlmostEqual(result, 0.10, places=10)
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «forward return rejects large future nav jump» مطابق انتظار باشد.
-    # نکته: پیش از تغییر این بخش، اثر آن بر سایر قسمت‌های پروژه بررسی شود.
+    # بررسی می‌کند که جهش غیرعادی NAV در دوره آینده باعث نامعتبر شدن نتیجه شود.
     def test_forward_return_rejects_large_future_nav_jump(self):
         dates = pd.to_datetime(["2024-01-31", "2024-02-15", "2024-02-29"]).to_numpy()
         values = np.array([100.0, 180.0, 181.0])
@@ -36,8 +33,7 @@ class BacktestValidationTests(unittest.TestCase):
 
         self.assertTrue(np.isnan(result))
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «historical metrics ignore nav after rebalance date» مطابق انتظار باشد.
-    # نکته: پیش از تغییر این بخش، اثر آن بر سایر قسمت‌های پروژه بررسی شود.
+    # بررسی می‌کند که شاخص‌های تاریخی با اضافه شدن داده‌های بعد از تاریخ تصمیم تغییر نکنند.
     def test_historical_metrics_ignore_nav_after_rebalance_date(self):
         dates = pd.bdate_range("2020-01-01", "2024-01-02")
         values = 100.0 * (1.0005 ** np.arange(len(dates)))
@@ -71,8 +67,7 @@ class BacktestValidationTests(unittest.TestCase):
         self.assertEqual(first["volatility"], second["volatility"])
 
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «portfolio return uses common nav dates and ignores future after horizon» مطابق انتظار باشد.
-    # نکته: پیش از تغییر این بخش، اثر آن بر سایر قسمت‌های پروژه بررسی شود.
+    # بررسی می‌کند که عملکرد سبد فقط با تاریخ‌های مشترک صندوق‌ها و تا پایان افق سرمایه‌گذاری محاسبه شود.
     def test_portfolio_return_uses_common_nav_dates_and_ignores_future_after_horizon(self):
         dates = pd.to_datetime([
             "2024-01-31", "2024-02-29", "2024-03-31", "2024-04-30"
@@ -102,8 +97,7 @@ class BacktestValidationTests(unittest.TestCase):
         self.assertAlmostEqual(result["portfolio_max_drawdown"], 0.0, places=10)
         self.assertEqual(result["common_days"], 2)
 
-    # توضیح: این آزمون بررسی می‌کند که رفتار «portfolio rejects suspicious future nav jump» مطابق انتظار باشد.
-    # نکته: پیش از تغییر این بخش، اثر آن بر سایر قسمت‌های پروژه بررسی شود.
+    # بررسی می‌کند که جهش مشکوک NAV یکی از صندوق‌های سبد، نتیجه بازآزمایی را متوقف کند.
     def test_portfolio_rejects_suspicious_future_nav_jump(self):
         dates = pd.to_datetime([
             "2024-01-31", "2024-02-29", "2024-03-31"
