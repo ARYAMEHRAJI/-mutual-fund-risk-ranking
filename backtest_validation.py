@@ -89,6 +89,7 @@ def forward_return(dates, values, as_of, months, max_gap_days=7):
 
 # بازدهی گذشته را با رعایت فاصله مجاز تاریخ شروع و پایان محاسبه می‌کند.
 def historical_return(dates, values, as_of, days, max_start_gap):
+    """بازدهی گذشته را با کنترل فاصله مجاز تاریخ‌ها محاسبه می‌کند."""
     target = pd.Timestamp(as_of) - pd.Timedelta(days=days)
     start_index = index_before(dates, target)
     end_index = index_before(dates, as_of)
@@ -185,6 +186,7 @@ def metrics_at_date(frame, as_of, fund_group):
 
 # قدرت رتبه‌بندی روش‌های مختلف را در برابر بازدهی و ریسک آینده صندوق‌ها ارزیابی می‌کند.
 def evaluate_rankings(all_rows):
+    """عملکرد رتبه‌بندی‌ها را با بازدهی و ریسک آینده مقایسه می‌کند."""
     details = []
 
     for (as_of, fund_group), group in all_rows.groupby(["metrics_as_of", "fund_group"]):
@@ -279,6 +281,7 @@ def evaluate_rankings(all_rows):
 # بازدهی، نوسان و بیشترین افت سبد را بر اساس تاریخ‌های مشترک NAV صندوق‌ها محاسبه می‌کند.
 def محاسبه_عملکرد_سبد(تاریخچه_ها, صندوق_ها, تاریخ_رتبه_بندی, افق_ماه,
                      حداقل_روز_مشترک=10, حداکثر_فاصله=7):
+    """عملکرد و ریسک سبد را با استفاده از تاریخ‌های مشترک NAV می‌سنجد."""
     """بازدهی و ریسک سبد را از NAVهای مشترک و فقط در دوره آینده حساب می‌کند."""
     if صندوق_ها.empty or "portfolio_weight" not in صندوق_ها.columns:
         return None
@@ -469,6 +472,7 @@ def خلاصه_نتایج_سبد(جزئیات):
 
 # مقادیر ویژه مانند NaN و تاریخ را به قالبی تبدیل می‌کند که در فایل JSON قابل ذخیره باشد.
 def json_safe(value):
+    """مقادیر را برای ذخیره امن در فایل JSON آماده می‌کند."""
     if isinstance(value, dict):
         return {str(key): json_safe(item) for key, item in value.items()}
     if isinstance(value, list):
@@ -486,6 +490,7 @@ def json_safe(value):
 
 # مراحل دریافت داده، اجرای بازآزمایی و ذخیره گزارش نهایی را به ترتیب اجرا می‌کند.
 def main():
+    """داده‌ها را می‌گیرد، بازآزمایی را اجرا می‌کند و گزارش می‌سازد."""
     print("دریافت فهرست صندوق‌های فعال و واجد شرایط...")
     metadata = validate_fund_metadata(دریافت_صندوق_ها())
     eligible = انتخاب_صندوق_ها(metadata)
