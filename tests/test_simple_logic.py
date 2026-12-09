@@ -606,5 +606,58 @@ class TestDatabase(unittest.TestCase):
                 simple_database.مسیر_پایگاه = old_path
 
 
+    # بررسی می‌کند که مقدار خالی آلفا و بتا، اطلاعات معتبر قبلی را پاک نکند.
+    # همچنین اطمینان می‌دهد که مقدار معتبر جدید بتواند مقدار قبلی را جایگزین کند.
+    def test_alpha_beta_values_are_preserved_when_new_values_are_empty(self):
+        with tempfile.TemporaryDirectory() as folder:
+            old_path = simple_database.مسیر_پایگاه
+            simple_database.مسیر_پایگاه = os.path.join(folder, "alpha_beta_test.db")
+            try:
+                first_row = pd.DataFrame([{
+                    "scheme_code": "303",
+                    "scheme_name": "Fund Alpha",
+                    "fund_group": "Equity - Large Cap",
+                    "metrics_as_of": "2026-12-01",
+                    "alpha": 0.125,
+                    "beta": 0.80
+                }])
+                simple_database.ذخیره_نتایج(first_row)
+
+                # به‌روزرسانی با آلفا و بتای خالی نباید مقادیر قبلی را حذف کند.
+                empty_update = first_row.copy()
+                empty_update["alpha"] = np.nan
+                empty_update["beta"] = np.nan
+                simple_database.ذخیره_نتایج(empty_update)
+
+                with simple_database.اتصال() as database:
+                    saved = database.execute(
+                        "SELECT alpha, beta FROM fund_metrics WHERE scheme_code = ? AND metrics_as_of = ?",
+                        ("303", "2026-12-01")
+                    ).fetchone()
+
+                self.assertAlmostEqual(saved[0], 0.125)
+                self.assertAlmostEqual(saved[1], 0.80)
+
+                # مقدارهای معتبر جدید باید بتوانند مقدارهای قبلی را به‌روزرسانی کنند.
+                new_values = first_row.copy()
+                new_values["alpha"] = 0.20
+                new_values["beta"] = 0.95
+                simple_database.ذخیره_نتایج(new_values)
+
+                with simple_database.اتصال() as database:
+                    updated = database.execute(
+                        "SELECT alpha, beta FROM fund_metrics WHERE scheme_code = ? AND metrics_as_of = ?",
+                        ("303", "2026-12-01")
+                    ).fetchone()
+
+                self.assertAlmostEqual(updated[0], 0.20)
+                self.assertAlmostEqual(updated[1], 0.95)
+                self.assertEqual(simple_database.آمار_پایگاه_داده()["metrics"], 1)
+            finally:
+                simple_database.مسیر_پایگاه = old_path
+
+
+
+
 if __name__ == "__main__":
     unittest.main()
