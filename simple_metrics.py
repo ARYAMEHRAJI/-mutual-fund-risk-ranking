@@ -182,15 +182,9 @@ def تبدیل_پاسخ_آلفا_بتا(داده, کد, افق="3Y"):
         خطاها.append("بتا در پاسخ افق " + str(افق) + " موجود نیست")
 
     # آلفا در سرویس به درصد است؛ اینجا به عدد اعشاری تبدیل می‌شود.
-    if آلفا is not None:
-        آلفا = float(آلفا) / 100
-    else:
-        آلفا = np.nan
-
-    if بتا is not None:
-        بتا = float(بتا)
-    else:
-        بتا = np.nan
+    # اگر آلفا یا بتا وجود نداشته باشد، مقدار خالی عددی ثبت می‌کنیم.
+    آلفا = float(آلفا) / 100 if آلفا is not None else np.nan
+    بتا = float(بتا) if بتا is not None else np.nan
 
     return {
         "scheme_code": str(کد).strip().removesuffix(".0"),
