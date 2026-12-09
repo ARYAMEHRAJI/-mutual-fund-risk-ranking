@@ -53,12 +53,14 @@ def india_today():
 # توضیح: این تابع وظیفه «normalize scheme code» را بر عهده دارد؛ ورودی‌ها و خروجی‌ها در بدنه تابع مشخص شده‌اند.
 # نکته: پیش از تغییر این بخش، اثر آن بر سایر قسمت‌های پروژه بررسی شود.
 def normalize_scheme_code(value):
+    """کد صندوق را به متن عددی استاندارد تبدیل می‌کند؛ مقدار نامعتبر None است."""
     text = str(value).strip()
+
+    # بعضی فایل‌های اکسل کد عددی را با پسوند .0 تحویل می‌دهند.
     if text.endswith(".0"):
         text = text[:-2]
-    if not re.fullmatch(r"[0-9]+", text):
-        return None
-    return text
+
+    return text if re.fullmatch(r"[0-9]+", text) else None
 
 
 # توضیح: این تابع وظیفه «validate fund metadata» را بر عهده دارد؛ ورودی‌ها و خروجی‌ها در بدنه تابع مشخص شده‌اند.

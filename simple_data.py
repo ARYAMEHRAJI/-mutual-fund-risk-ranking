@@ -346,15 +346,17 @@ def _دریافت_یک_بسته_NAV(دسته):
     if پاسخ is None:
         raise RuntimeError("دریافت بسته NAV بدون پاسخ معتبر پایان یافت.")
 
-    ردیف_ها = []
-    for صندوق in پاسخ.json().get("schemes", []):
-        for ردیف in صندوق.get("data", []):
-            ردیف_ها.append({
-                "scheme_code": str(صندوق["scheme_code"]),
-                "scheme_name": صندوق.get("scheme_name", ""),
-                "date": ردیف.get("date"),
-                "nav": ردیف.get("nav")
-            })
+    # اطلاعات همه صندوق‌ها را با حفظ ترتیب پاسخ منبع در یک فهرست جمع می‌کنیم.
+    ردیف_ها = [
+        {
+            "scheme_code": str(صندوق["scheme_code"]),
+            "scheme_name": صندوق.get("scheme_name", ""),
+            "date": ردیف.get("date"),
+            "nav": ردیف.get("nav")
+        }
+        for صندوق in پاسخ.json().get("schemes", [])
+        for ردیف in صندوق.get("data", [])
+    ]
     return ردیف_ها
 
 # توضیح: این تابع وظیفه «دریافت nav» را بر عهده دارد؛ ورودی‌ها و خروجی‌ها در بدنه تابع مشخص شده‌اند.
