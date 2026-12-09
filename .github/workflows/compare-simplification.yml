@@ -1,0 +1,38 @@
+name: مقایسه خروجی قبل و بعد از ساده‌سازی
+
+on:
+  push:
+    branches: [final-output-equivalence-check]
+  pull_request:
+    branches: [group-relative-ranking]
+
+jobs:
+  compare-ranking-output:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: دریافت تاریخچه کامل پروژه
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: آماده‌سازی پایتون
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: requirements-simple.txt
+
+      - name: نصب کتابخانه‌های موردنیاز
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-simple.txt
+
+      - name: آماده‌سازی ورودی ثابت از نسخه قبل از ساده‌سازی
+        run: |
+          mkdir -p data
+          git show 70a52e050f8bf3e08ab57fef92926b80e06ab2b0:data/latest_snapshot.json > data/comparison_snapshot.json
+          python -c "import json; d=json.load(open('data/comparison_snapshot.json', encoding='utf-8')); print('تاریخ داده:', d.get('metrics_as_of')); print('تعداد ردیف‌ها:', len(d.get('results', [])))"
+
+      - name: مقایسه دقیق چهار پروفایل
+        run: python tests/test_simplification_equivalence.py
