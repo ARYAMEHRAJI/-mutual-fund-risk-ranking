@@ -1,9 +1,9 @@
-name: آزمون‌های کامل پروژه صندوق‌یار
+name: آزمون‌های نسخه ساده صندوق‌یار
 
 on:
-  pull_request:
-    branches: [group-relative-ranking]
   push:
+    branches: [group-relative-ranking, simplify-project]
+  pull_request:
     branches: [group-relative-ranking]
 
 jobs:
@@ -14,30 +14,30 @@ jobs:
       - name: دریافت کدها
         uses: actions/checkout@v4
 
-      - name: نصب پایتون
+      - name: آماده‌سازی پایتون
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: "pip"
-          cache-dependency-path: requirements.txt
+          cache-dependency-path: requirements-simple.txt
 
-      - name: نصب همه کتابخانه‌های پروژه
+      - name: نصب کتابخانه‌ها و ابزار آزمون
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements-simple.txt pytest ruff
 
       - name: بررسی کدهای بدون استفاده
         run: |
-          pip install ruff
-          ruff check --select F401,F841 .
+          ruff check --select F401,F841 simple_app.py daily_update.py simple_data.py simple_metrics.py simple_ranking.py simple_database.py simple_validation.py backtest_validation.py
 
-      - name: بررسی ساختار همه فایل‌های پایتون
-        run: python -m compileall -q .
-
-      - name: بررسی ورود و اجرای اولیه داشبورد ساده
+      - name: بررسی ساختار فایل‌های پایتون
         run: |
-          python -c "import simple_data, simple_metrics, simple_ranking, simple_database, simple_app"
+          python -m py_compile simple_app.py daily_update.py simple_data.py simple_metrics.py simple_ranking.py simple_database.py simple_validation.py backtest_validation.py
+
+      - name: بررسی اجرای اولیه داشبورد
+        run: |
+          python -c "import simple_data, simple_metrics, simple_ranking, simple_database, simple_validation"
           python -c "from streamlit.testing.v1 import AppTest; app = AppTest.from_file('simple_app.py').run(); assert len(app.exception) == 0, app.exception"
 
-      - name: اجرای همه آزمون‌های پروژه
-        run: python -m pytest -q
+      - name: اجرای آزمون‌های نسخه فعال
+        run: python -m pytest -q tests/test_simple_logic.py tests/test_data_validation.py tests/test_backtest_validation.py
