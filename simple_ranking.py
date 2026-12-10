@@ -397,7 +397,7 @@ def صنعت_صندوق(نام):
     صنایع = {
         "healthcare": ["health", "healthcare", "pharma", "medical"],
         "banking": ["bank", "banking", "financial"],
-        "technology": ["technology", "tech", "it fund", "software"],
+        "technology": ["technology", "tech", "it fund", "software", "fang"],
         "energy": ["energy", "power", "oil", "gas"],
         "infrastructure": ["infrastructure", "construction"],
         "consumption": ["consumption", "consumer", "fmcg"],
