@@ -16,7 +16,7 @@ import pandas as pd
 import simple_data
 import simple_database
 from simple_metrics import بازدهی_در_بازه, محاسبه_شاخص_ها, تبدیل_پاسخ_آلفا_بتا
-from simple_ranking import رتبه_بندی, تعدیل_نوع_دارایی, دسته_دارایی, انتخاب_صندوق_های_متنوع, محاسبه_وزن_سبد, محاسبه_امتیاز_مقایسه
+from simple_ranking import رتبه_بندی, تعدیل_نوع_دارایی, دسته_دارایی, صنعت_صندوق, انتخاب_صندوق_های_متنوع, محاسبه_وزن_سبد, محاسبه_امتیاز_مقایسه
 from simple_validation import دلیل_تحلیل_نشدن
 import daily_update
 
@@ -705,6 +705,13 @@ class TestDatabase(unittest.TestCase):
                 "Aggressive": {"debt", "hybrid", "equity", "alternative"},
             }[profile]
             self.assertTrue(expected.issubset(assets))
+
+    # صندوق FANG+ باید به‌عنوان تمرکز فناوری شناخته شود، نه شاخص سهامی گسترده.
+    def test_fang_fund_is_marked_as_technology_concentration(self):
+        self.assertEqual(
+            صنعت_صندوق("Mirae Asset NYSE FANG + ETF Fund of Fund"),
+            "technology"
+        )
 
     # بررسی می‌کند صندوق بخشی در رشدگرا بیش از ۱۰٪ و در ریسک‌پذیر بیش از ۱۵٪ وزن نگیرد.
     def test_sector_fund_weight_has_profile_specific_cap(self):
