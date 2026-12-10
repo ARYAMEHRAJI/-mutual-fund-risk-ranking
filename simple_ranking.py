@@ -415,9 +415,9 @@ def انتخاب_صندوق_های_متنوع(
     # سقف تعداد صندوق از هر گروه دارایی
     سقف_دارایی = {
         "Conservative": {"debt": 3, "hybrid": 2, "equity": 1, "alternative": 0, "other": 5},
-        "Moderate": {"debt": 2, "hybrid": 2, "equity": 2, "alternative": 1, "other": 0},
-        "Growth": {"debt": 1, "hybrid": 2, "equity": 3, "alternative": 1, "other": 0},
-        "Aggressive": {"debt": 1, "hybrid": 1, "equity": 3, "alternative": 2, "other": 0}
+        "Moderate": {"debt": 2, "hybrid": 2, "equity": 2, "alternative": 1, "other": 5},
+        "Growth": {"debt": 1, "hybrid": 2, "equity": 3, "alternative": 1, "other": 5},
+        "Aggressive": {"debt": 1, "hybrid": 1, "equity": 3, "alternative": 2, "other": 5}
     }
     وزن_هدف = {
         "Conservative": {"debt": 65, "hybrid": 30, "equity": 5, "alternative": 0},
