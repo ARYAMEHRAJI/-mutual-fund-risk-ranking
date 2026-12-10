@@ -35,6 +35,7 @@ SUPPORTED_GROUPS = {
     "Hybrid - Dynamic Allocation", "Hybrid - Multi Asset",
     "Hybrid - Equity Savings", "Hybrid - Arbitrage",
     "Other - Index", "Other - Debt Index", "Other - Gold", "Other - Silver",
+    "Other - Gold & Silver",
 }
 
 REQUIRED_SNAPSHOT_FIELDS = {
