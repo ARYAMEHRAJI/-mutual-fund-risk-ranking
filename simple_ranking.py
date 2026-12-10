@@ -539,7 +539,8 @@ def انتخاب_صندوق_های_متنوع(
             ):
                 انتخاب_شده.add(کد)
 
-    return pd.DataFrame(انتخاب).reset_index(drop=True)
+    نتیجه = pd.DataFrame(انتخاب).reset_index(drop=True)
+    return نتیجه.drop(columns=["تمرکز_صنعتی"], errors="ignore")
 
 
 # توضیح: این تابع وظیفه «محاسبه امتیاز مقایسه» را بر عهده دارد؛ ورودی‌ها و خروجی‌ها در بدنه تابع مشخص شده‌اند.
