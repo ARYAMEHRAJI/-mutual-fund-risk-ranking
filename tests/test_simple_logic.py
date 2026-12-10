@@ -16,13 +16,36 @@ import pandas as pd
 import simple_data
 import simple_database
 from simple_metrics import بازدهی_در_بازه, محاسبه_شاخص_ها, تبدیل_پاسخ_آلفا_بتا
-from simple_ranking import رتبه_بندی, تعدیل_نوع_دارایی, انتخاب_صندوق_های_متنوع, محاسبه_وزن_سبد, محاسبه_امتیاز_مقایسه
+from simple_ranking import رتبه_بندی, تعدیل_نوع_دارایی, دسته_دارایی, انتخاب_صندوق_های_متنوع, محاسبه_وزن_سبد, محاسبه_امتیاز_مقایسه
 from simple_validation import دلیل_تحلیل_نشدن
 import daily_update
 
 
 # آزمون‌های رتبه‌بندی، امتیازدهی، انتخاب متنوع صندوق‌ها و تعیین وزن سبد را در بر می‌گیرد.
 class TestFundRanking(unittest.TestCase):
+    # بررسی می‌کند صندوقی که هم طلا و هم نقره دارد، فقط نقره یا طلا شناخته نشود.
+    def test_gold_and_silver_fund_gets_a_mixed_category(self):
+        group = simple_data.پیدا_کردن_گروه(
+            "Silver Fund",
+            "Edelweiss Gold and Silver ETF FOF - Direct Plan - Growth"
+        )
+        self.assertEqual(group, "Other - Gold & Silver")
+        self.assertEqual(دسته_دارایی(group), "alternative")
+        self.assertFalse(simple_data.تشخیص_ETF(
+            "Edelweiss Gold and Silver ETF FOF - Direct Plan - Growth"
+        ))
+
+    # امتیاز صندوق ترکیبی باید میانگین امتیازهای طلا و نقره باشد.
+    def test_gold_and_silver_adjustment_uses_both_assets(self):
+        self.assertEqual(
+            تعدیل_نوع_دارایی("Other - Gold & Silver", "Growth"),
+            5.5
+        )
+        self.assertEqual(
+            تعدیل_نوع_دارایی("Other - Gold & Silver", "Aggressive"),
+            6.0
+        )
+
     # داده نمونه صندوق‌ها را برای آزمون رتبه‌بندی و مقایسه پروفایل‌ها آماده می‌کند.
     def make_data(self):
         rows = []
