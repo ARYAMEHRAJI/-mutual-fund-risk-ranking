@@ -348,7 +348,7 @@ class TestFundRanking(unittest.TestCase):
             (result["fund_group"] == "Other - Debt Index"),
             "portfolio_weight"
         ].sum()
-        self.assertAlmostEqual(debt_total, 68.4, places=1)
+        self.assertAlmostEqual(debt_total, 65.0, places=1)
 
     # بررسی می‌کند که در نبود یک نوع دارایی، وزن آن میان دارایی‌های موجود بازتوزیع شود.
     def test_missing_asset_types_are_redistributed(self):
@@ -731,9 +731,10 @@ class TestDatabase(unittest.TestCase):
         ])
         result = محاسبه_وزن_سبد(data, "Growth")
         weights = dict(zip(result["fund_group"], result["portfolio_weight"]))
-        self.assertAlmostEqual(weights["Debt - Liquid"], 17.5, places=1)
-        self.assertAlmostEqual(weights["Hybrid - Balanced"], 22.5, places=1)
-        self.assertAlmostEqual(weights["Equity - Large Cap"], 60.0, places=1)
+        # سقف عمومی ۴۰٪ باعث می‌شود اضافه‌وزن سهام بین بدهی و مختلط پخش شود.
+        self.assertAlmostEqual(weights["Debt - Liquid"], 26.3, places=1)
+        self.assertAlmostEqual(weights["Hybrid - Balanced"], 33.7, places=1)
+        self.assertAlmostEqual(weights["Equity - Large Cap"], 40.0, places=1)
 
 if __name__ == "__main__":
     unittest.main()
