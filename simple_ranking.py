@@ -71,6 +71,12 @@ def تعدیل_نوع_دارایی(گروه, پروفایل):
         }
         return جدول[پروفایل].get(زیرگروه, 0)
 
+    if گروه == "Other - Gold & Silver":
+        # امتیاز صندوق ترکیبی، میانگین امتیاز طلا و نقره است.
+        امتیاز_طلا = {"Conservative": 1, "Moderate": 3, "Growth": 5, "Aggressive": 5}[پروفایل]
+        امتیاز_نقره = {"Conservative": -4, "Moderate": 2, "Growth": 6, "Aggressive": 7}[پروفایل]
+        return (امتیاز_طلا + امتیاز_نقره) / 2
+
     if گروه == "Other - Gold":
         return {"Conservative": 1, "Moderate": 3, "Growth": 5, "Aggressive": 5}[پروفایل]
 
@@ -200,7 +206,7 @@ def دسته_دارایی(گروه):
         return "hybrid"
     if گروه.startswith("Equity") or گروه == "Other - Index":
         return "equity"
-    if گروه in ["Other - Gold", "Other - Silver"]:
+    if گروه in ["Other - Gold", "Other - Silver", "Other - Gold & Silver"]:
         return "alternative"
     return "other"
 
