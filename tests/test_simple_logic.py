@@ -697,6 +697,7 @@ class TestDatabase(unittest.TestCase):
         ])
         for profile in ["Conservative", "Moderate", "Growth", "Aggressive"]:
             selected = انتخاب_صندوق_های_متنوع(data, "score", تعداد=5, پروفایل=profile)
+            self.assertNotIn("تمرکز_صنعتی", selected.columns)
             assets = {دسته_دارایی(group) for group in selected["fund_group"]}
             expected = {
                 "Conservative": {"debt", "hybrid", "equity"},
