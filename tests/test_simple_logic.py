@@ -682,5 +682,58 @@ class TestDatabase(unittest.TestCase):
 
 
 
+
+    # بررسی می‌کند در صورت وجود گزینه، سبد هر پروفایل از گروه‌های هدف نماینده داشته باشد.
+    def test_recommendations_cover_available_target_asset_groups(self):
+        data = pd.DataFrame([
+            {"scheme_code": "1", "scheme_name": "Liquid Fund", "fund_group": "Debt - Liquid", "score": 99},
+            {"scheme_code": "2", "scheme_name": "Corporate Bond Fund", "fund_group": "Debt - Corporate Bond", "score": 98},
+            {"scheme_code": "3", "scheme_name": "Balanced Hybrid Fund", "fund_group": "Hybrid - Balanced", "score": 97},
+            {"scheme_code": "4", "scheme_name": "Aggressive Hybrid Fund", "fund_group": "Hybrid - Aggressive", "score": 96},
+            {"scheme_code": "5", "scheme_name": "Large Cap Fund", "fund_group": "Equity - Large Cap", "score": 95},
+            {"scheme_code": "6", "scheme_name": "Flexi Cap Fund", "fund_group": "Equity - Flexi Cap", "score": 94},
+            {"scheme_code": "7", "scheme_name": "Gold Fund", "fund_group": "Other - Gold", "score": 93},
+            {"scheme_code": "8", "scheme_name": "Silver Fund", "fund_group": "Other - Silver", "score": 92},
+        ])
+        for profile in ["Conservative", "Moderate", "Growth", "Aggressive"]:
+            selected = انتخاب_صندوق_های_متنوع(data, "score", تعداد=5, پروفایل=profile)
+            assets = {دسته_دارایی(group) for group in selected["fund_group"]}
+            expected = {
+                "Conservative": {"debt", "hybrid", "equity"},
+                "Moderate": {"debt", "hybrid", "equity", "alternative"},
+                "Growth": {"debt", "hybrid", "equity", "alternative"},
+                "Aggressive": {"debt", "hybrid", "equity", "alternative"},
+            }[profile]
+            self.assertTrue(expected.issubset(assets))
+
+    # بررسی می‌کند صندوق بخشی در رشدگرا بیش از ۱۰٪ و در ریسک‌پذیر بیش از ۱۵٪ وزن نگیرد.
+    def test_sector_fund_weight_has_profile_specific_cap(self):
+        data = pd.DataFrame([
+            {"scheme_name": "Healthcare Sectoral Fund", "fund_group": "Equity - Sectoral", "volatility": 0.30},
+            {"scheme_name": "Large Cap Fund", "fund_group": "Equity - Large Cap", "volatility": 0.20},
+            {"scheme_name": "Flexi Cap Fund", "fund_group": "Equity - Flexi Cap", "volatility": 0.18},
+            {"scheme_name": "Liquid Fund", "fund_group": "Debt - Liquid", "volatility": 0.03},
+            {"scheme_name": "Balanced Hybrid Fund", "fund_group": "Hybrid - Balanced", "volatility": 0.10},
+        ])
+        growth = محاسبه_وزن_سبد(data, "Growth")
+        aggressive = محاسبه_وزن_سبد(data, "Aggressive")
+        self.assertLessEqual(growth.loc[0, "portfolio_weight"], 10.0)
+        self.assertLessEqual(aggressive.loc[0, "portfolio_weight"], 15.0)
+        self.assertAlmostEqual(growth["portfolio_weight"].sum(), 100.0, places=1)
+        self.assertAlmostEqual(aggressive["portfolio_weight"].sum(), 100.0, places=1)
+
+    # بررسی می‌کند نبود گروه جایگزین، سهم آن را به بدهی و مختلط منتقل کند نه سهام.
+    def test_missing_alternative_weight_moves_to_debt_and_hybrid(self):
+        data = pd.DataFrame([
+            {"scheme_name": "Debt Fund", "fund_group": "Debt - Liquid", "volatility": 0.05},
+            {"scheme_name": "Hybrid Fund", "fund_group": "Hybrid - Balanced", "volatility": 0.10},
+            {"scheme_name": "Equity Fund", "fund_group": "Equity - Large Cap", "volatility": 0.20},
+        ])
+        result = محاسبه_وزن_سبد(data, "Growth")
+        weights = dict(zip(result["fund_group"], result["portfolio_weight"]))
+        self.assertAlmostEqual(weights["Debt - Liquid"], 17.5, places=1)
+        self.assertAlmostEqual(weights["Hybrid - Balanced"], 22.5, places=1)
+        self.assertAlmostEqual(weights["Equity - Large Cap"], 60.0, places=1)
+
 if __name__ == "__main__":
     unittest.main()
