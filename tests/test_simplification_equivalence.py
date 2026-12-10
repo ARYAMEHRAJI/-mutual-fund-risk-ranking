@@ -12,7 +12,8 @@ import pandas as pd
 # نسخه مبنا برای اطمینان از اینکه فرمول امتیازدهی ناخواسته تغییر نکرده است.
 BASE_COMMIT = "70a52e050f8bf3e08ab57fef92926b80e06ab2b0"
 ROOT = Path(__file__).resolve().parents[1]
-SNAPSHOT_PATH = ROOT / "data" / "comparison_snapshot.json"
+SCORING_SNAPSHOT_PATH = ROOT / "data" / "comparison_snapshot.json"
+PORTFOLIO_SNAPSHOT_PATH = ROOT / "data" / "latest_snapshot.json"
 
 
 def load_module_from_path(module_name, file_path):
@@ -39,21 +40,25 @@ def load_before_version():
 
 
 def main():
-    if not SNAPSHOT_PATH.exists():
-        raise FileNotFoundError("فایل داده ثابت برای مقایسه پیدا نشد.")
+    if not SCORING_SNAPSHOT_PATH.exists() or not PORTFOLIO_SNAPSHOT_PATH.exists():
+        raise FileNotFoundError("فایل داده ثابت یا آخرین snapshot پیدا نشد.")
 
-    payload = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
-    rows = payload.get("results", [])
-    if not rows:
-        raise AssertionError("فایل داده ثابت، نتیجه‌ای برای مقایسه ندارد.")
+    scoring_payload = json.loads(SCORING_SNAPSHOT_PATH.read_text(encoding="utf-8"))
+    portfolio_payload = json.loads(PORTFOLIO_SNAPSHOT_PATH.read_text(encoding="utf-8"))
+    scoring_rows = scoring_payload.get("results", [])
+    portfolio_rows = portfolio_payload.get("results", [])
+    if not scoring_rows or not portfolio_rows:
+        raise AssertionError("فایل‌های داده برای مقایسه نتیجه‌ای ندارند.")
 
-    # هر دو نسخه دقیقاً همین داده‌ها را برای بررسی امتیازدهی دریافت می‌کنند.
-    source = pd.DataFrame(rows)
+    # امتیازدهی با داده ثابت قدیمی مقایسه می‌شود تا فرمول آن بدون تغییر بماند.
+    scoring_source = pd.DataFrame(scoring_rows)
+    # ساخت سبد با آخرین داده روزانه انجام می‌شود تا خروجی به وضعیت فعلی نزدیک باشد.
+    portfolio_source = pd.DataFrame(portfolio_rows)
     before = load_before_version()
     after = load_module_from_path("ranking_after", ROOT / "simple_ranking.py")
 
-    old_ranked = before.رتبه_بندی(source)
-    new_ranked = after.رتبه_بندی(source)
+    old_ranked = before.رتبه_بندی(scoring_source)
+    new_ranked = after.رتبه_بندی(scoring_source)
     columns = [
         "scheme_code", "return_score", "risk_score", "quality_score",
         "size_score", "Conservative_score", "Moderate_score",
@@ -70,7 +75,7 @@ def main():
 
     for profile in profiles:
         score_column = profile + "_score"
-        eligible = new_ranked.dropna(subset=[score_column]).copy()
+        eligible = portfolio_source.dropna(subset=[score_column]).copy()
 
         portfolio = after.انتخاب_صندوق_های_متنوع(
             eligible, score_column, تعداد=5, حداکثر_از_هر_گروه=1, پروفایل=profile
@@ -125,8 +130,9 @@ def main():
     report = {
         "status": "success",
         "baseline_commit": BASE_COMMIT,
-        "input_snapshot_date": payload.get("metrics_as_of"),
-        "input_rows": len(source),
+        "scoring_snapshot_date": scoring_payload.get("metrics_as_of"),
+        "input_snapshot_date": portfolio_payload.get("metrics_as_of"),
+        "input_rows": len(portfolio_source),
         "profiles_compared": len(profiles),
         "all_scoring_outputs_identical": True,
         "portfolio_outputs_intentionally_updated": True,
