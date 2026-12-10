@@ -83,7 +83,14 @@ def پیدا_کردن_گروه(نام_دسته, نام_صندوق=""):
     if "thematic" in نام or "theme fund" in نام:
         return "Equity - Thematic"
 
-    # طلا و نقره جدا از ETFهای شاخصی قرار می‌گیرند.
+    # صندوق‌های دارای هم‌زمان طلا و نقره باید در گروه ترکیبی قرار بگیرند.
+    # این بررسی پیش از گروه‌های جداگانه طلا و نقره انجام می‌شود.
+    طلا_دارد = "gold" in نام_کامل
+    نقره_دارد = "silver" in نام_کامل
+    if طلا_دارد and نقره_دارد:
+        return "Other - Gold & Silver"
+
+    # صندوق‌های طلا و نقره جدا از ETFهای شاخصی قرار می‌گیرند.
     if "gold" in نام or "gold fund" in نام_کامل or "gold etf" in نام_کامل:
         return "Other - Gold"
     if "silver" in نام or "silver fund" in نام_کامل or "silver etf" in نام_کامل:
