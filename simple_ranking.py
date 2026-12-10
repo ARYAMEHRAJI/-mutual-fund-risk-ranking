@@ -229,7 +229,7 @@ def محاسبه_وزن_سبد(جدول, پروفایل):
         "Aggressive": {"debt": 5, "hybrid": 10, "equity": 70, "alternative": 15, "other": 0}
     }
     هدف = وزن_هدف.get(پروفایل, وزن_هدف["Moderate"]).copy()
-    نتیجه = جدول.copy()
+    نتیجه = جدول.copy().reset_index(drop=True)
     انواع = [دسته_دارایی(گروه) for گروه in نتیجه["fund_group"]]
     انواع_موجود = set(انواع)
 
